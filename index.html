@@ -19,6 +19,7 @@
   --accent:#0B5F6E; --accent-hover:#084A56; --accent-ink:#FFFFFF; --accent-soft:#DDEEF0;
   --del:#A4262C; --del-bg:#FBE9EA; --ins:#1D6B43; --ins-bg:#E3F3EA; --warn-bg:#FFF1E0; --warn:#8A4300;
   --focus:#0F1B2D;
+  --data:#4F6D8A; --dim:#D3DAE2; --pos:#2E6FB5; --neg:#C2511C;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
   --r1:6px; --r2:10px; --r3:14px;
   --sans:"IBM Plex Sans", system-ui, sans-serif; --mono:"IBM Plex Mono", ui-monospace, monospace;
@@ -114,6 +115,69 @@ footer a{color:var(--text-muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--text);color:#fff;padding:12px 18px;border-radius:var(--r2);transition:opacity .2s ease,transform .2s ease;pointer-events:none;z-index:9;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* View tabs */
+.stack{display:grid;gap:var(--s5)}
+.stack>*{min-width:0}
+.tabs{display:flex;gap:var(--s1);background:var(--surface-2);padding:4px;border-radius:var(--r2);justify-self:start}
+.tabs button{min-height:44px;padding:0 20px;border:0;border-radius:calc(var(--r2) - 2px);background:transparent;font-weight:600;cursor:pointer;color:var(--text-muted);transition:background-color .15s ease,color .15s ease}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(15,27,45,.12)}
+/* Dashboard */
+.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s4);align-items:start;margin-bottom:var(--s5)}
+.dhead h2{font-size:clamp(1.5rem,3vw,2rem)}
+.linkish{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.focus{display:grid;gap:6px;min-width:min(100%,340px)}
+.focus label{font-weight:600}
+.focus input{min-height:44px;width:100%;padding:8px 12px;border:1.5px solid var(--line-strong);border-radius:var(--r2);background:var(--surface)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s4);margin-bottom:var(--s5)}
+.kpi{background:var(--bg);border-radius:var(--r2);padding:var(--s4)}
+.kv{font-size:1.75rem;font-weight:600;letter-spacing:-0.01em;margin:4px 0 2px;font-family:var(--sans)}
+.fh{margin-bottom:var(--s2)}
+.findings{margin:0 0 var(--s3);padding-left:20px;display:grid;gap:var(--s2);max-width:75ch}
+.charts{display:grid;gap:var(--s7)}
+@media(min-width:1000px){.charts{grid-template-columns:1fr 1fr;gap:var(--s7) var(--s6)}}
+.chart{margin:0;min-width:0;display:grid;gap:var(--s3);align-content:start}
+.chart figcaption{font-weight:600;font-size:1.0625rem}
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--s2);padding-top:24px}
+.col{display:grid;min-width:0}
+.col .plot{height:200px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line-strong)}
+.col .b{width:min(72px,80%);background:var(--data);border-radius:4px 4px 0 0;position:relative}
+.col .b.hl{background:var(--accent)}
+.col .v{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:.8125rem;padding-bottom:4px;white-space:nowrap}
+.col .l{font-size:.8125rem;color:var(--text-muted);text-align:center;padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbars{display:grid;gap:2px}
+.hrow{display:grid;grid-template-columns:minmax(0,19em) minmax(40px,1fr) auto;gap:var(--s3);align-items:center;min-height:36px;padding:2px 6px;margin:0 -6px;border:0;background:none;text-align:left;cursor:pointer;border-radius:var(--r1);font-size:.9375rem}
+.hrow:hover{background:var(--bg)}
+.hrow .name{display:flex;gap:var(--s2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.hrow .name{display:block}
+.hrow .rk{color:var(--text-muted);display:inline-block;min-width:2.2em}
+.hrow .track{height:18px;display:flex}
+.hrow .b{background:var(--data);border-radius:0 4px 4px 0;display:block;height:100%}
+.hrow .v{font-size:.875rem;text-align:right;min-width:5ch}
+.hrow.hl .b{background:var(--accent)}
+.hrow.hl{font-weight:600}
+.hrow.dim .b{background:var(--dim)}
+.hrow.dim .name,.hrow.dim .v{color:var(--text-muted)}
+.diverge .track{position:relative}
+.diverge .track::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--line-strong)}
+.diverge .b.pos{margin-left:50%;background:var(--pos);border-radius:0 4px 4px 0}
+.diverge .b.neg{margin-left:auto;margin-right:50%;background:var(--neg);border-radius:4px 0 0 4px}
+.diverge .hrow.dim .b{background:var(--dim)}
+.diverge .hrow.hl .b.pos{background:var(--accent)}
+.gap{color:var(--text-muted);padding-left:6px;line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);font-size:.875rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.stacks{display:grid;gap:var(--s2)}
+.srow{display:grid;grid-template-columns:5.5em 1fr;gap:var(--s3);align-items:center;font-size:.9375rem}
+.sbar{display:flex;gap:2px;height:32px}
+.seg{display:flex;align-items:center;justify-content:center;font-size:.8125rem;font-weight:600;min-width:0;overflow:hidden}
+.seg:first-child{border-radius:4px 0 0 4px}.seg:last-child{border-radius:0 4px 4px 0}
+.nums summary{cursor:pointer;font-size:.875rem;color:var(--text-muted);min-height:32px;display:inline-flex;align-items:center}
+.nums table{margin-top:var(--s2)}
+.hint{background:var(--warn-bg);color:var(--text);padding:var(--s3) var(--s4);border-radius:var(--r2);margin-bottom:var(--s5);max-width:none}
+.tip{position:fixed;z-index:10;background:var(--text);color:#fff;font-size:.8125rem;padding:6px 10px;border-radius:var(--r1);pointer-events:none;white-space:nowrap}
+@media(max-width:560px){.hrow{grid-template-columns:minmax(30px,1fr) auto;row-gap:2px;padding:6px;margin:0 -6px}.hrow .name{grid-column:1/-1}.col .plot{height:160px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -124,6 +188,7 @@ footer a{color:var(--text-muted)}
   <footer>Built by <a href="https://github.com/abdulraheemoki">Abdulraheem Oki</a>. Your files are read and cleaned inside this browser tab and never uploaded. Once this page has loaded it works with the internet switched off.</footer>
 </div>
 <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsm,.ods" multiple hidden>
+<div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -549,6 +614,253 @@ TS.safeText = (s) => (typeof s === "string" && s.length > 1 && /^[=+\-@\t\r]/.te
 
 if (typeof module !== "undefined") module.exports = TS;
 </script>
+<script>// TrueSheet dashboard model. Pure: takes a cleaned result from TS.run and an optional focus,
+// returns headline numbers, chart data and plain-English findings. Findings only describe the
+// data; they never claim a cause.
+"use strict";
+(function (TS) {
+  const isNum = (v) => typeof v === "number" && isFinite(v);
+  const sum = (a) => a.reduce((s, v) => s + v, 0);
+  const pct = (a, b) => (b ? ((a - b) / Math.abs(b)) * 100 : null);
+  const r1 = (n) => Math.abs(n) >= 10 ? Math.round(n) : Math.round(n * 10) / 10;
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const YEARISH = /^((19|20)\d\d)([\/\-–](\d\d|\d{4}))?$|^(q[1-4]|quarter\s*[1-4])\s*(19|20)\d\d$|^(19|20)\d\d\s*(q[1-4]|h[12])$/i;
+  const list = (a) => (a.length < 2 ? a[0] || "" : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
+  const q = (s) => `“${s}”`;
+
+  function money(n, cur) {
+    try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: cur || "GBP", currencyDisplay: "narrowSymbol", maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 2, minimumFractionDigits: Math.abs(n) >= 100 ? 0 : 2 }).format(n); }
+    catch (e) { return (cur || "") + " " + n.toLocaleString("en-GB"); }
+  }
+  function num(n, type, cur) {
+    if (!isNum(n)) return "";
+    if (type === "money") return money(n, cur);
+    if (type === "percent") return (n * 100).toLocaleString("en-GB", { maximumFractionDigits: 1 }) + "%";
+    return n.toLocaleString("en-GB", { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : 2 });
+  }
+  const signed = (s, n) => (n > 0 ? "+" : n < 0 ? "−" : "") + s.replace(/^-/, "");
+  const pctText = (p) => (p === null ? "" : `${p >= 0 ? "a rise" : "a fall"} of ${r1(Math.abs(p)).toLocaleString("en-GB")}%`);
+  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+
+  // ---------- 1. read the shape of the table ----------
+  function shape(r) {
+    const { cols, types, rows } = r;
+    const numCols = cols.map((c, j) => j).filter((j) => ["number", "money"].includes(types[j]));
+    // time: a date column, or a column whose values look like years / periods
+    let time = null;
+    const dj = types.findIndex((t) => t === "date");
+    if (dj >= 0) time = { j: dj, kind: "date" };
+    else {
+      for (let j = 0; j < cols.length && !time; j++) {
+        if (!["category", "text", "id"].includes(types[j])) continue;
+        const vals = [...new Set(rows.map((x) => String(x.cells[j] ?? "").trim()).filter(Boolean))];
+        if (vals.length >= 2 && vals.length <= 60 && vals.every((v) => YEARISH.test(v))) time = { j, kind: "label" };
+      }
+    }
+    // the measure: a column called "Total" if there is one, then money, then the first number column
+    let mj = numCols.find((j) => /^(grand\s*)?total$/i.test(String(cols[j]).trim()));
+    if (mj === undefined) mj = numCols.find((j) => /total|revenue|sales|amount|income|value|count|students|enrol/i.test(cols[j]) && types[j] !== "percent");
+    if (mj === undefined) mj = numCols.find((j) => types[j] === "money");
+    if (mj === undefined) mj = numCols[0];
+    // parts of the measure: other number columns that add up to it on almost every row
+    let parts = [];
+    if (mj !== undefined) {
+      const others = numCols.filter((j) => j !== mj && types[j] === types[mj]);
+      if (others.length >= 2 && others.length <= 6) {
+        const checked = rows.filter((x) => isNum(x.cells[mj])).slice(0, 2000);
+        const ok = checked.filter((x) => Math.abs(sum(others.map((j) => (isNum(x.cells[j]) ? x.cells[j] : 0))) - x.cells[mj]) <= Math.max(1, Math.abs(x.cells[mj]) * 0.01)).length;
+        if (checked.length && ok / checked.length >= 0.9) parts = others;
+      }
+    }
+    // name columns to rank and focus on
+    const groups = cols.map((c, j) => j).filter((j) => j !== (time && time.j) && ["category", "text"].includes(types[j]))
+      .map((j) => ({ j, n: new Set(rows.map((x) => x.cells[j]).filter((v) => v !== "" && v !== null && v !== undefined)).size }))
+      .filter((g) => g.n >= 2 && g.n <= 5000 && g.n < rows.length * 0.95 + 2)
+      .sort((a, b) => b.n - a.n).slice(0, 2).map((g) => g.j);
+    return { time, mj, parts, groups };
+  }
+
+  function periodOf(v, time) {
+    if (!time) return null;
+    if (time.kind === "date") { if (!(v instanceof Date)) return null; return v.getUTCFullYear() + "-" + String(v.getUTCMonth() + 1).padStart(2, "0"); }
+    const s = String(v ?? "").trim(); return s || null;
+  }
+  const periodLabel = (p, time) => (time && time.kind === "date" ? MONTHS[+p.slice(5) - 1] + " " + p.slice(0, 4) : p);
+
+  // ---------- 2. build the dashboard ----------
+  TS.dash = function (r, focus) {
+    const { cols, types, rows } = r;
+    const s = shape(r);
+    const cur = s.mj !== undefined ? r.currency[s.mj] : "GBP";
+    const mName = s.mj !== undefined ? cols[s.mj] : "Rows";
+    const mType = s.mj !== undefined ? types[s.mj] : "number";
+    const val = (x) => (s.mj === undefined ? 1 : isNum(x.cells[s.mj]) ? x.cells[s.mj] : 0);
+    const F = (n) => num(n, mType, cur);
+    const mLabel = /^(grand\s*)?total$/i.test(mName) ? "The total" : mName;
+    const out = { measure: mName, type: mType, currency: cur, kpis: [], charts: [], findings: [], focusOptions: [], focus: null, notes: [] };
+    if (!rows.length) return out;
+
+    for (const g of s.groups) out.focusOptions.push({ col: cols[g], values: [...new Set(rows.map((x) => x.cells[g]).filter((v) => v !== "" && v != null).map(String))].sort((a, b) => a.localeCompare(b, "en")) });
+    if (focus && s.groups.some((g) => cols[g] === focus.col)) out.focus = focus;
+    const fj = out.focus ? cols.indexOf(out.focus.col) : -1;
+    const inFocus = (x) => fj >= 0 && String(x.cells[fj]) === out.focus.value;
+
+    // periods
+    let periods = [];
+    if (s.time) {
+      periods = [...new Set(rows.map((x) => periodOf(x.cells[s.time.j], s.time)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+      if (periods.length < 2) periods = [];
+    }
+    const hasTime = periods.length >= 2;
+    const first = periods[0], last = periods[periods.length - 1];
+    const L = (p) => periodLabel(p, s.time);
+    const byPeriod = (pred) => periods.map((p) => sum(rows.filter((x) => periodOf(x.cells[s.time.j], s.time) === p && pred(x)).map(val)));
+
+    // is it a snapshot (each name appears once per period, e.g. a yearly table) or transactions (many rows per name)?
+    const g0 = s.groups[0];
+    let snapshot = false;
+    if (hasTime && g0 !== undefined) {
+      const seen = new Set(); let dup = 0;
+      for (const x of rows) { const k = periodOf(x.cells[s.time.j], s.time) + "\u0001" + x.cells[g0]; if (seen.has(k)) dup++; seen.add(k); }
+      snapshot = dup <= rows.length * 0.02;
+    }
+    // rankings use the latest period for snapshots, everything for transactions
+    const scopeRows = snapshot ? rows.filter((x) => periodOf(x.cells[s.time.j], s.time) === last) : rows;
+    const scopeText = snapshot ? ` in ${L(last)}` : hasTime ? ` from ${L(first)} to ${L(last)}` : "";
+    const total = sum(scopeRows.map(val));
+
+    // ----- headline numbers
+    if (hasTime) {
+      const t = byPeriod(() => true);
+      out.kpis.push({ label: `${mName}${snapshot ? `, ${L(last)}` : `, ${L(last)}`}`, value: F(t[t.length - 1]), sub: `${signed(F(Math.abs(t[t.length - 1] - t[0])), t[t.length - 1] - t[0])} since ${L(first)}` });
+    } else out.kpis.push({ label: s.mj === undefined ? "Rows" : `Total ${mName}`, value: F(total), sub: "" });
+    if (g0 !== undefined) out.kpis.push({ label: `${cols[g0]}${snapshot ? `, ${L(last)}` : ""}`, value: new Set(scopeRows.map((x) => x.cells[g0])).size.toLocaleString("en-GB"), sub: "different names" });
+
+    // ----- chart: over time
+    if (hasTime) {
+      const all = byPeriod(() => true);
+      const ch = { kind: "time", id: "time", title: `${mName} by ${s.time.kind === "date" ? "month" : cols[s.time.j].toLowerCase()}`, unit: mName, type: mType, currency: cur, bars: periods.map((p, i) => ({ label: L(p), value: all[i] })) };
+      if (out.focus) { const fv = byPeriod(inFocus); ch.title = `${out.focus.value}: ${mName.toLowerCase()} by ${s.time.kind === "date" ? "month" : cols[s.time.j].toLowerCase()}`; ch.bars = periods.map((p, i) => ({ label: L(p), value: fv[i], hl: true })); }
+      out.charts.push(ch);
+    }
+
+    // ----- chart: ranking for each name column (focus shown even when outside the top)
+    const ranks = {};
+    for (const g of s.groups) {
+      const m = new Map();
+      for (const x of scopeRows) { const k = x.cells[g]; if (k === "" || k == null) continue; m.set(String(k), (m.get(String(k)) || 0) + val(x)); }
+      const sorted = [...m].sort((a, b) => b[1] - a[1]);
+      ranks[g] = sorted;
+      const top = sorted.slice(0, 10).map(([label, value], i) => ({ label, value, rank: i + 1 }));
+      const fIs = out.focus && cols[g] === out.focus.col;
+      if (fIs) { const at = sorted.findIndex(([k]) => k === out.focus.value); if (at >= 10) top.push({ label: sorted[at][0], value: sorted[at][1], rank: at + 1, gap: true }); top.forEach((b) => (b.hl = b.label === out.focus.value)); top.forEach((b) => (b.dim = !b.hl)); }
+      else if (out.focus) {
+        // another column: show the split within the focus
+        const fm = new Map();
+        for (const x of scopeRows.filter(inFocus)) { const k = x.cells[g]; if (k === "" || k == null) continue; fm.set(String(k), (fm.get(String(k)) || 0) + val(x)); }
+        const fs = [...fm].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([label, value], i) => ({ label, value, rank: i + 1, hl: true }));
+        out.charts.push({ kind: "rank", id: "rank-" + g, title: `${out.focus.value}: by ${cols[g]}${scopeText}`, type: mType, currency: cur, bars: fs, clickCol: cols[g], more: fm.size > 10 ? fm.size - 10 : 0 });
+        continue;
+      }
+      out.charts.push({ kind: "rank", id: "rank-" + g, title: `${sorted.length > 10 ? "Top 10 by" : "By"} ${cols[g]}${scopeText}`, type: mType, currency: cur, bars: top, clickCol: cols[g], more: Math.max(0, sorted.length - 10) });
+    }
+
+    // ----- chart: how the parts of the measure split, per period
+    if (s.parts.length) {
+      const pick = out.focus ? inFocus : () => true;
+      const keys = hasTime ? periods : ["all"];
+      const rowsOf = (p) => rows.filter((x) => pick(x) && (p === "all" || periodOf(x.cells[s.time.j], s.time) === p));
+      const stacks = keys.map((p) => { const rr = rowsOf(p); const v = s.parts.map((j) => sum(rr.map((x) => (isNum(x.cells[j]) ? x.cells[j] : 0)))); const t = sum(v); return { label: p === "all" ? "All" : L(p), parts: v.map((n, i) => ({ name: cols[s.parts[i]], value: n, share: t ? n / t : 0 })), total: t }; });
+      out.charts.push({ kind: "stack", id: "split", title: `${out.focus ? out.focus.value + ": split" : "Split"} of ${mLabel.toLowerCase()}${hasTime ? ` by ${s.time.kind === "date" ? "month" : cols[s.time.j].toLowerCase()}` : ""}`, type: mType, currency: cur, names: s.parts.map((j) => cols[j]), stacks });
+    }
+
+    // ----- chart: biggest changes between first and last period (snapshot tables only)
+    let change = null;
+    if (snapshot) {
+      const at = (p) => { const m = new Map(); for (const x of rows) if (periodOf(x.cells[s.time.j], s.time) === p) m.set(String(x.cells[g0]), (m.get(String(x.cells[g0])) || 0) + val(x)); return m; };
+      const a = at(first), b = at(last);
+      change = [...b].filter(([k]) => a.has(k)).map(([k, v]) => ({ label: k, from: a.get(k), to: v, diff: v - a.get(k), p: pct(v, a.get(k)) }));
+      const newcomers = [...b.keys()].filter((k) => !a.has(k)).length, gone = [...a.keys()].filter((k) => !b.has(k)).length;
+      const ups = change.slice().sort((x, y) => y.diff - x.diff);
+      const bars = ups.slice(0, 5).concat(ups.slice(-5).reverse().filter((x) => x.diff < 0).reverse()).filter((x, i, arr) => arr.indexOf(x) === i);
+      if (out.focus && cols[g0] === out.focus.col) { const f = change.find((x) => x.label === out.focus.value); if (f && !bars.includes(f)) bars.push(Object.assign({ gap: true }, f)); }
+      bars.forEach((x) => { x.hl = out.focus && x.label === out.focus.value; x.dim = !!out.focus && !x.hl; });
+      bars.sort((x, y) => y.diff - x.diff);
+      out.charts.push({ kind: "change", id: "change", title: `Biggest changes, ${L(first)} to ${L(last)}`, type: mType, currency: cur, bars, clickCol: cols[g0], note: `Only names in both ${L(first)} and ${L(last)} (${change.length.toLocaleString("en-GB")} of them).${newcomers ? ` ${newcomers.toLocaleString("en-GB")} appear only in ${L(last)}` : ""}${gone ? `${newcomers ? " and" : ""} ${gone.toLocaleString("en-GB")} only in ${L(first)}` : ""}${newcomers || gone ? ", often because they were renamed or merged." : ""}` });
+      out.newcomers = newcomers; out.gone = gone;
+    }
+
+    // ---------- 3. findings in plain English ----------
+    const f = out.findings;
+    if (!out.focus) {
+      if (hasTime) {
+        const t = byPeriod(() => true);
+        const peakI = t.indexOf(Math.max(...t));
+        f.push(`${mLabel} went from ${F(t[0])} in ${L(first)} to ${F(t[t.length - 1])} in ${L(last)}, ${pctText(pct(t[t.length - 1], t[0]))}.${peakI > 0 && peakI < t.length - 1 ? ` The highest point was ${L(periods[peakI])} (${F(t[peakI])}).` : ""}`);
+      }
+      for (const g of s.groups) {
+        const sorted = ranks[g]; if (!sorted || !sorted.length || !total) continue;
+        f.push(`${sorted[0][0]} is the largest ${q(cols[g])}${scopeText}, with ${F(sorted[0][1])} (${r1((sorted[0][1] / total) * 100)}% of the total).`);
+        if (sorted.length >= 20) { const t10 = sum(sorted.slice(0, 10).map((x) => x[1])); f.push(`The 10 biggest of ${sorted.length.toLocaleString("en-GB")} hold ${r1((t10 / total) * 100)}% of the total${scopeText}; the other ${(sorted.length - 10).toLocaleString("en-GB")} share the rest.`); }
+        if (g !== g0) break;
+      }
+      if (s.parts.length && hasTime) {
+        const st = out.charts.find((c) => c.id === "split").stacks; const a = st[0], b = st[st.length - 1];
+        const moves = s.parts.map((j, i) => ({ name: cols[j], from: a.parts[i].share, to: b.parts[i].share })).sort((x, y) => Math.abs(y.to - y.from) - Math.abs(x.to - x.from));
+        const m = moves[0]; if (Math.abs(m.to - m.from) >= 0.02) f.push(`${q(m.name)} went from ${r1(m.from * 100)}% of the total in ${L(first)} to ${r1(m.to * 100)}% in ${L(last)}.`);
+      }
+      if (change && change.length) { const top = change.slice().sort((x, y) => y.diff - x.diff); f.push(`${top[0].label} grew the most, adding ${F(top[0].diff)} between ${L(first)} and ${L(last)}.${top[top.length - 1].diff < 0 ? ` ${top[top.length - 1].label} fell the most (${signed(F(Math.abs(top[top.length - 1].diff)), -1)}).` : ""}`); }
+      if (out.newcomers) f.push(`${out.newcomers.toLocaleString("en-GB")} names appear in ${L(last)} but not in ${L(first)}. Some are new; others may be renamed, so check before comparing them.`);
+    } else {
+      const fv = out.focus.value;
+      const g = cols.indexOf(out.focus.col);
+      const sorted = ranks[g] || [];
+      const at = sorted.findIndex(([k]) => k === fv);
+      const fTotal = at >= 0 ? sorted[at][1] : 0;
+      if (hasTime) {
+        const t = byPeriod(inFocus);
+        const firstI = t.findIndex((v) => v !== 0);
+        if (firstI >= 0 && firstI < t.length - 1) { const all = byPeriod(() => true); const pa = pct(all[all.length - 1], all[firstI]); f.push(`${fv} went from ${F(t[firstI])} in ${L(periods[firstI])} to ${F(t[t.length - 1])} in ${L(last)}, ${pctText(pct(t[t.length - 1], t[firstI]))}. Over the same time, the total for everyone ${pa >= 0 ? "rose" : "fell"} ${r1(Math.abs(pa))}%.`); }
+        else if (firstI === t.length - 1) f.push(`${fv} only appears in ${L(last)}, so there's nothing earlier to compare with.`);
+      }
+      if (at >= 0 && total) f.push(`It ranks ${ord(at + 1)} of ${sorted.length.toLocaleString("en-GB")} in ${q(out.focus.col)}${scopeText}, with ${F(fTotal)} (${r1((fTotal / total) * 100)}% of the total).`);
+      if (change && g === g0) {
+        const me = change.find((x) => x.label === fv);
+        if (me && me.p !== null) {
+          const fair = change.filter((x) => x.p !== null && x.from > 0);
+          const below = fair.filter((x) => x.p < me.p).length;
+          f.push(`Its change of ${me.p >= 0 ? "+" : "−"}${r1(Math.abs(me.p))}% is ${me.p >= 0 ? "faster" : "better"} than ${Math.round((below / fair.length) * 100)}% of the ${fair.length.toLocaleString("en-GB")} names that appear in both ${L(first)} and ${L(last)}.`);
+          const rank0 = (() => { const a = new Map(); for (const x of rows) if (periodOf(x.cells[s.time.j], s.time) === first) a.set(String(x.cells[g0]), (a.get(String(x.cells[g0])) || 0) + val(x)); return [...a].sort((x, y) => y[1] - x[1]).findIndex(([k]) => k === fv); })();
+          if (rank0 >= 0 && at >= 0 && rank0 !== at) f.push(`It moved ${at < rank0 ? "up" : "down"} from ${ord(rank0 + 1)} in ${L(first)} to ${ord(at + 1)} in ${L(last)}.`);
+        }
+      }
+      if (s.parts.length && hasTime) {
+        const st = out.charts.find((c) => c.id === "split").stacks;
+        const a = st.find((x) => x.total) || st[0], b = st[st.length - 1];
+        if (a !== b) {
+          const d = s.parts.map((j, i) => ({ name: cols[j], diff: b.parts[i].value - a.parts[i].value })).sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff));
+          const tot = b.total - a.total;
+          if (d[0].diff && tot && Math.sign(d[0].diff) === Math.sign(tot) && Math.abs(d[0].diff) >= Math.abs(tot) * 0.6) f.push(`Most of that change is in ${q(d[0].name)} (${signed(F(Math.abs(d[0].diff)), d[0].diff)} of the ${signed(F(Math.abs(tot)), tot)}).`);
+          else if (d[0].diff) f.push(`The biggest change within it is in ${q(d[0].name)} (${signed(F(Math.abs(d[0].diff)), d[0].diff)}).`);
+        }
+      }
+      for (const o of s.groups) {
+        if (o === g) continue;
+        const m = new Map(); for (const x of scopeRows.filter(inFocus)) { const k = x.cells[o]; if (k === "" || k == null) continue; m.set(String(k), (m.get(String(k)) || 0) + val(x)); }
+        const top = [...m].sort((a, b) => b[1] - a[1])[0];
+        if (top && fTotal) f.push(`Within ${fv}, ${top[0]} is the largest ${q(cols[o])} (${F(top[1])}, ${r1((top[1] / fTotal) * 100)}%).`);
+      }
+      out.kpis = [];
+      if (hasTime) { const t = byPeriod(inFocus); out.kpis.push({ label: `${fv}, ${L(last)}`, value: F(t[t.length - 1]), sub: (() => { const i = t.findIndex((v) => v !== 0); return i >= 0 && i < t.length - 1 ? `${signed(F(Math.abs(t[t.length - 1] - t[i])), t[t.length - 1] - t[i])} since ${L(periods[i])}` : ""; })() }); }
+      else out.kpis.push({ label: fv, value: F(fTotal), sub: "" });
+      if (at >= 0) out.kpis.push({ label: `Rank${scopeText}`, value: ord(at + 1), sub: `of ${sorted.length.toLocaleString("en-GB")}` });
+      if (at >= 0 && total) out.kpis.push({ label: "Share of the total", value: r1((fTotal / total) * 100) + "%", sub: scopeText.trim() });
+    }
+    return out;
+  };
+  TS.fmtValue = num;
+})(typeof module !== "undefined" ? require("./engine.js") : TS);
+</script>
 <script>// A small, deliberately messy sales sheet used for the "Try a messy sample" button and for tests.
 "use strict";
 const TS_SAMPLE = (function () {
@@ -586,6 +898,7 @@ const SYMBOL = { GBP: "£", USD: "$", EUR: "€", NGN: "₦", INR: "₹", JPY: "
 let files = [];        // [{name, sheets:[{name, aoa, merges}], sheet}]
 let opts = { off: {}, on: {}, types: {} };
 let result = null; let page = 0; const PAGE = 100;
+let view = "clean"; let focus = null;
 
 // ---------- reading files (all in the browser) ----------
 async function readFile(f) {
@@ -615,7 +928,7 @@ async function load(list) {
       if (f.size > 60 * 1024 * 1024) throw new Error(`${f.name} is over 60 MB. Split it into smaller files or remove columns you don't need, then try again.`);
       read.push(await readFile(f));
     }
-    files = read; opts = { off: {}, on: {}, types: {} }; page = 0;
+    files = read; opts = { off: {}, on: {}, types: {} }; page = 0; view = "clean"; focus = null;
     run();
   } catch (e) {
     console.error(e);
@@ -667,7 +980,7 @@ function renderStart(error) {
     <div><h3>Where your data goes</h3><p>Nowhere. Files are read inside this browser tab. Nothing is uploaded or stored, so it's safe for sales figures, student numbers and customer lists.</p></div>
   </section>`;
   $("#pick").onclick = () => $("#file").click();
-  $("#sample").onclick = () => { files = [{ name: TS_SAMPLE.name, sheets: [{ name: "Sheet1", aoa: TS_SAMPLE.aoa, merges: [] }], sheet: 0 }]; opts = { off: {}, on: {}, types: {} }; page = 0; run(); };
+  $("#sample").onclick = () => { files = [{ name: TS_SAMPLE.name, sheets: [{ name: "Sheet1", aoa: TS_SAMPLE.aoa, merges: [] }], sheet: 0 }]; opts = { off: {}, on: {}, types: {} }; page = 0; view = "clean"; focus = null; run(); };
   const drop = $("#drop");
   ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));
@@ -691,6 +1004,11 @@ function renderWork() {
       <p class="muted" style="margin-top:8px">${plural(r.rows.length, "row")} and ${plural(r.cols.length, "column")} after cleaning. ${r.issues.length ? `${plural(r.issues.length, "thing")} to look at below.` : "Nothing needed fixing."}</p></div>
       <div class="row"><button class="btn quiet" type="button" id="again">Start again</button><button class="btn primary" type="button" id="dl-top">Download clean Excel</button></div>
     </div>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button type="button" role="tab" id="tab-clean" aria-controls="v-clean" aria-selected="${view === "clean"}">Clean up</button>
+      <button type="button" role="tab" id="tab-dash" aria-controls="v-dash" aria-selected="${view === "dash"}">Dashboard</button>
+    </div>
+    <div class="stack" id="v-clean" role="tabpanel" aria-labelledby="tab-clean"${view === "clean" ? "" : " hidden"}>
 
     ${multi.length ? `<section class="card"><h2>Which sheet?</h2><p class="intro">These files have more than one sheet. We picked the biggest; change it if needed.</p>${multi.map((f) => `<div class="row" style="margin-bottom:12px"><label for="sh-${esc(f.name)}" style="font-weight:600">${esc(f.name)}</label><select id="sh-${esc(f.name)}" data-file="${esc(f.name)}" style="min-height:44px;padding:8px 10px;border:1.5px solid var(--line-strong);border-radius:6px">${f.sheets.map((s, i) => `<option value="${i}"${i === f.sheet ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>`).join("")}</section>` : ""}
 
@@ -720,19 +1038,97 @@ function renderWork() {
       <h2 id="d-h">Download</h2>
       <p>The Excel file has four sheets:</p>
       <ul><li><strong>Clean data</strong>: the table above, with real numbers and dates</li><li><strong>Cleaning log</strong>: every change and how many cells it touched</li><li><strong>Removed rows</strong>: anything taken out, and why</li><li><strong>About</strong>: the source files and their notes</li></ul>
-      <div class="row"><button class="btn primary" type="button" id="dl">Download clean Excel</button><button class="btn" type="button" id="dl-csv">Download clean CSV</button></div>
+      <div class="row"><button class="btn primary" type="button" id="dl">Download clean Excel</button><button class="btn" type="button" id="dl-csv">Download clean CSV</button><button class="btn quiet" type="button" id="to-dash">Open the dashboard</button></div>
       <p class="small muted">Made on this device in ${Math.max(1, Math.round(r.ms)).toLocaleString("en-GB")} ms. Text that starts with =, +, - or @ is protected so a spreadsheet can't run it as a formula.</p>
     </section>
+    </div>
+    <div class="stack" id="v-dash" role="tabpanel" aria-labelledby="tab-dash"${view === "dash" ? "" : " hidden"}></div>
   </div>`;
   renderPreview();
-  $("#again").onclick = () => { files = []; result = null; renderStart(); window.scrollTo(0, 0); };
+  $("#again").onclick = () => { files = []; result = null; view = "clean"; focus = null; renderStart(); window.scrollTo(0, 0); };
   $("#dl").onclick = $("#dl-top").onclick = downloadXlsx;
   $("#dl-csv").onclick = downloadCsv;
+  const setView = (v) => { view = v; $("#v-clean").hidden = v !== "clean"; $("#v-dash").hidden = v !== "dash"; $("#tab-clean").setAttribute("aria-selected", v === "clean"); $("#tab-dash").setAttribute("aria-selected", v === "dash"); if (v === "dash") renderDash(); };
+  $("#tab-clean").onclick = () => setView("clean");
+  $("#tab-dash").onclick = () => setView("dash");
+  $("#to-dash").onclick = () => { setView("dash"); $("#tab-dash").scrollIntoView({ block: "start" }); };
+  $(".tabs").onkeydown = (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const v = view === "clean" ? "dash" : "clean"; setView(v); $("#tab-" + v).focus(); } };
+  if (view === "dash") renderDash();
   document.querySelectorAll("[data-toggle]").forEach((b) => (b.onclick = () => { const id = b.dataset.toggle; const nowOn = b.getAttribute("aria-checked") !== "true"; if (nowOn) { delete opts.off[id]; } else opts.off[id] = true; keepScroll(run); }));
   document.querySelectorAll("[data-pair]").forEach((c) => (c.onchange = () => { if (c.checked) opts.on[c.dataset.pair] = true; else delete opts.on[c.dataset.pair]; keepScroll(run); }));
   document.querySelectorAll('input[name="dayfirst"]').forEach((c) => (c.onchange = () => { opts.dayFirst = c.value === "day"; keepScroll(run); }));
   document.querySelectorAll("select[data-col]").forEach((s) => (s.onchange = () => { opts.types[s.dataset.col] = s.value; keepScroll(run); toast(`“${s.dataset.col}” is now treated as ${TYPES.find((t) => t[0] === s.value)[1].toLowerCase()}`); }));
   document.querySelectorAll("select[data-file]").forEach((s) => (s.onchange = () => { files.find((f) => f.name === s.dataset.file).sheet = +s.value; opts = { off: {}, on: {}, types: {} }; run(); }));
+}
+// ---------- dashboard ----------
+const SERIES = ["#1E6CC4", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17"];
+const SERIES_INK = ["#FFFFFF", "#0F1B2D", "#0F1B2D", "#0F1B2D", "#0F1B2D", "#FFFFFF"];
+function renderDash() {
+  const d = TS.dash(result, focus);
+  if (focus && !d.focus) focus = null;
+  const V = (n, c) => TS.fmtValue(n, c.type, c.currency);
+  const fopts = d.focusOptions;
+  const tableOf = (head, rows) => `<details class="nums"><summary>Show the numbers</summary><div class="tablewrap"><table><thead><tr>${head.map((h, i) => `<th${i ? ' class="r"' : ""}>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v, i) => `<td${i ? ' class="r num"' : ""}>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+  const chart = (c) => {
+    if (c.kind === "time") {
+      const max = Math.max(...c.bars.map((b) => b.value), 0) || 1;
+      const labelAll = c.bars.length <= 8;
+      return `<figure class="chart"><figcaption>${esc(c.title)}</figcaption>
+        <div class="cols" style="--n:${c.bars.length}">${c.bars.map((b, i) => `<div class="col" data-tip="${esc(b.label)}: ${esc(V(b.value, c))}"><span class="plot"><span class="b${b.hl ? " hl" : ""}" style="height:${Math.max(0.5, (b.value / max) * 100)}%"><span class="v num">${labelAll || i === c.bars.length - 1 ? esc(V(b.value, c)) : ""}</span></span></span><span class="l">${esc(b.label)}</span></div>`).join("")}</div>
+        ${tableOf(["Period", d.measure], c.bars.map((b) => [b.label, V(b.value, c)]))}</figure>`;
+    }
+    if (c.kind === "rank") {
+      const max = Math.max(...c.bars.map((b) => b.value), 0) || 1;
+      return `<figure class="chart"><figcaption>${esc(c.title)}</figcaption>
+        <div class="hbars">${c.bars.map((b) => `${b.gap ? '<div class="gap" aria-hidden="true">…</div>' : ""}<button type="button" class="hrow${b.hl ? " hl" : ""}${b.dim ? " dim" : ""}" data-focus-col="${esc(c.clickCol)}" data-focus="${esc(b.label)}" aria-pressed="${!!b.hl && !!focus && focus.value === b.label}" title="${b.hl && focus && focus.value === b.label ? "Click to clear the focus" : "Click to focus on " + esc(b.label)}"><span class="name"><span class="rk num">${b.rank}</span>${esc(b.label)}</span><span class="track"><span class="b" style="width:${Math.max(0.5, (b.value / max) * 100)}%"></span></span><span class="v num">${esc(V(b.value, c))}</span></button>`).join("")}</div>
+        ${c.more ? `<p class="small muted">and ${c.more.toLocaleString("en-GB")} more</p>` : ""}
+        ${tableOf(["Name", d.measure], c.bars.map((b) => [b.rank + ". " + b.label, V(b.value, c)]))}</figure>`;
+    }
+    if (c.kind === "change") {
+      const max = Math.max(...c.bars.map((b) => Math.abs(b.diff)), 0) || 1;
+      return `<figure class="chart"><figcaption>${esc(c.title)}</figcaption>
+        <div class="hbars diverge">${c.bars.map((b) => `${b.gap ? '<div class="gap" aria-hidden="true">…</div>' : ""}<button type="button" class="hrow${b.hl ? " hl" : ""}${b.dim ? " dim" : ""}" data-focus-col="${esc(c.clickCol)}" data-focus="${esc(b.label)}" title="${esc(b.label)}: ${esc(V(b.from, c))} → ${esc(V(b.to, c))}"><span class="name">${esc(b.label)}</span><span class="track"><span class="b ${b.diff < 0 ? "neg" : "pos"}" style="width:${Math.max(0.5, (Math.abs(b.diff) / max) * 50)}%"></span></span><span class="v num">${b.diff < 0 ? "−" : "+"}${esc(V(Math.abs(b.diff), c))}</span></button>`).join("")}</div>
+        <p class="small muted">${esc(c.note)}</p>
+        ${tableOf(["Name", "From", "To", "Change"], c.bars.map((b) => [b.label, V(b.from, c), V(b.to, c), (b.diff < 0 ? "−" : "+") + V(Math.abs(b.diff), c)]))}</figure>`;
+    }
+    if (c.kind === "stack") {
+      return `<figure class="chart"><figcaption>${esc(c.title)}</figcaption>
+        <div class="legend">${c.names.map((n, i) => `<span><i style="background:${SERIES[i]}"></i>${esc(n)}</span>`).join("")}</div>
+        <div class="stacks">${c.stacks.map((s) => `<div class="srow"><span class="name">${esc(s.label)}</span><span class="sbar">${s.parts.map((p, i) => p.share > 0 ? `<span class="seg" style="flex:${p.share};background:${SERIES[i]};color:${SERIES_INK[i]}" data-tip="${esc(p.name)}, ${esc(s.label)}: ${esc(V(p.value, c))} (${(p.share * 100).toFixed(1)}%)">${p.share >= 0.08 ? Math.round(p.share * 100) + "%" : ""}</span>` : "").join("")}</span></div>`).join("")}</div>
+        ${tableOf(["Period"].concat(c.names), c.stacks.map((s) => [s.label].concat(s.parts.map((p) => `${V(p.value, c)} (${(p.share * 100).toFixed(1)}%)`))))}</figure>`;
+    }
+    return "";
+  };
+  const typos = result.issues.filter((i) => i.pairs).flatMap((i) => i.pairs).filter((p) => !opts.on[p.id]).slice(0, 3);
+  const allVals = fopts.flatMap((o) => o.values.map((v) => ({ col: o.col, v })));
+  $("#v-dash").innerHTML = `
+    <section class="card" aria-labelledby="dash-h">
+      <div class="dhead">
+        <div><h2 id="dash-h">${focus ? esc(focus.value) : "The whole picture"}</h2>
+        <p class="intro" style="margin:var(--s2) 0 0">${focus ? `Highlighted in every chart. <button type="button" class="linkish" id="unfocus">Back to the whole picture</button>` : fopts.length ? "Pick a name to see how it compares, or click any bar." : `Built from the cleaned table: ${esc(d.measure)}.`}</p></div>
+        ${fopts.length ? `<div class="focus"><label for="focus-in">Focus on</label><div class="row" style="gap:var(--s2)"><input id="focus-in" list="focus-list" type="search" autocomplete="off" placeholder="Type a name" value="${focus ? esc(focus.value) : ""}"><datalist id="focus-list">${allVals.map((x) => `<option value="${esc(x.v)}">${fopts.length > 1 ? esc(x.col) : ""}</option>`).join("")}</datalist></div><p class="small muted" id="focus-msg" aria-live="polite"></p></div>` : ""}
+      </div>
+      <div class="kpis">${d.kpis.map((k) => `<div class="kpi"><p class="small muted">${esc(k.label)}</p><p class="kv num">${esc(k.value)}</p>${k.sub ? `<p class="small muted">${esc(k.sub)}</p>` : ""}</div>`).join("")}</div>
+      ${typos.length ? `<p class="hint">${typos.map((t) => `“${esc(t.from)}” might be a typo of “${esc(t.to)}”`).join("; ")}. ${typos.length > 1 ? "They show" : "It shows"} as a separate name until you tick ${typos.length > 1 ? "them" : "it"} in <button type="button" class="linkish" id="to-clean">Clean up</button>.</p>` : ""}
+      ${d.findings.length ? `<h3 class="fh">What stands out</h3><ul class="findings">${d.findings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="small muted">These describe what's in the data. They don't say why it happened.</p>` : ""}
+    </section>
+    <section class="card charts" aria-label="Charts">${d.charts.map(chart).join("") || `<p class="muted">There's nothing to chart yet: the table needs at least one number column.</p>`}</section>`;
+  const setFocus = (f) => { focus = f; const y = window.scrollY; renderDash(); window.scrollTo(0, y); };
+  const inp = $("#focus-in");
+  if (inp) {
+    const tryFocus = () => { const v = inp.value.trim(); if (!v) { if (focus) setFocus(null); return; } const hit = allVals.find((x) => x.v === v) || allVals.find((x) => x.v.toLowerCase() === v.toLowerCase()); if (hit) setFocus({ col: hit.col, value: hit.v }); else { const some = allVals.filter((x) => x.v.toLowerCase().includes(v.toLowerCase())); $("#focus-msg").textContent = some.length ? `${some.length} match${some.length > 1 ? "es" : ""}. Pick one from the list.` : "No name matches that."; } };
+    inp.addEventListener("change", tryFocus);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") tryFocus(); });
+    inp.addEventListener("input", () => { if (allVals.some((x) => x.v === inp.value)) tryFocus(); else if (!inp.value && focus) setFocus(null); });
+  }
+  if ($("#to-clean")) $("#to-clean").onclick = () => $("#tab-clean").click();
+  if ($("#unfocus")) $("#unfocus").onclick = () => setFocus(null);
+  document.querySelectorAll("#v-dash [data-focus]").forEach((b) => (b.onclick = () => { const f = { col: b.dataset.focusCol, value: b.dataset.focus }; setFocus(focus && focus.col === f.col && focus.value === f.value ? null : f); }));
+  const tip = $("#tip");
+  document.querySelectorAll("#v-dash [data-tip]").forEach((el) => {
+    el.onmousemove = (e) => { tip.textContent = el.dataset.tip; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, e.clientX - w / 2)) + "px"; tip.style.top = e.clientY - 44 + "px"; };
+    el.onmouseleave = () => (tip.hidden = true);
+  });
 }
 function keepScroll(fn) { const y = window.scrollY; const id = document.activeElement && document.activeElement.id; fn(); window.scrollTo(0, y); if (id && document.getElementById(id)) document.getElementById(id).focus(); }
 
