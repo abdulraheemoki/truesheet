@@ -284,9 +284,6 @@ TS.run = function (files, opts = {}) {
   if (mergeFills) addIssue({ id: "merges", title: "Merged cells filled in", text: `${mergeFills} cells were part of merged cells. Each row now carries the value, so nothing is lost when sorting or charting.`, count: mergeFills, toggle: true, enabled: on("merges") });
   else if (files.some((f) => (f.merges || []).length) && !on("merges")) addIssue({ id: "merges", title: "Merged cells filled in", text: "Merged cells were found.", count: 0, toggle: true, enabled: false });
 
-  const skipped = parts.filter((p) => p.headerLine > 1);
-  if (skipped.length) addIssue({ id: "header", title: "Found where the real table starts", text: skipped.map((p) => `${p.name}: skipped ${p.headerLine - 1} line${p.headerLine > 2 ? "s" : ""} of titles and notes above the table; column names are on line ${p.headerLine}.`).join(" "), count: skipped.reduce((a, p) => a + p.headerLine - 1, 0), info: true });
-
   // 2. combine files (columns matched by name)
   const cols = [];
   const colKey = (h) => keyOf(h);
@@ -309,6 +306,7 @@ TS.run = function (files, opts = {}) {
     const order = parts.slice().sort((a, b) => String(valueFor(a)).localeCompare(String(valueFor(b)), "en", { numeric: true }));
     rows.sort((a, b) => order.findIndex((p) => p.name === a.file) - order.findIndex((p) => p.name === b.file));
     parts.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    for (const p of parts) p.tag = pick ? String(valueFor(p)) : p.name;
     if (cols.some((c) => colKey(c) === colKey(labelCol))) labelCol = labelCol + " (from file)";
     cols.unshift(labelCol);
     for (const r of rows) r.cells.unshift(valueFor(parts.find((p) => p.name === r.file)));
@@ -337,22 +335,38 @@ TS.run = function (files, opts = {}) {
     }
   }
 
+  for (const p of parts) if (!p.tag) p.tag = p.name;
+  const skipped = parts.filter((p) => p.headerLine > 1);
+  if (skipped.length) {
+    const same = skipped.length === parts.length && parts.length > 1 && skipped.every((p) => p.headerLine === skipped[0].headerLine);
+    const lines = (n) => `${n} line${n === 1 ? "" : "s"}`;
+    const text = same
+      ? `All ${parts.length} files: skipped ${lines(skipped[0].headerLine - 1)} of titles and notes above the table. Column names are on line ${skipped[0].headerLine}.`
+      : skipped.map((p) => `${parts.length > 1 ? p.tag + ": s" : "S"}kipped ${lines(p.headerLine - 1)} of titles and notes above the table. Column names are on line ${p.headerLine}.`).join(" ");
+    addIssue({ id: "header", title: "Found where the real table starts", text, count: skipped.reduce((a, p) => a + p.headerLine - 1, 0), info: true });
+  }
+
   // 5. total and subtotal rows
   const TOTAL = /^(grand\s*|sub[\s-]*)?totals?\b|^all\s+(providers|items|regions)$/i;
   const totalRows = rows.filter((r) => r.cells.some((v, j) => cols[j] !== labelCol && typeof v === "string" && TOTAL.test(v.trim())));
   if (totalRows.length) {
     // compare each total row with the sum of the other rows from the same file
-    const notes = [];
-    for (const t of totalRows.slice(0, 3)) {
+    const notes = []; let rounding = false;
+    const tagOf = (f) => (parts.find((p) => p.name === f) || { tag: f }).tag;
+    for (const t of totalRows.slice(0, 5)) {
       const others = rows.filter((r) => r.file === t.file && !totalRows.includes(r));
       for (let j = cols.length - 1; j >= 0; j--) {
         const tv = parseNumber(t.cells[j]); if (!tv) continue;
         const sum = others.reduce((a, r) => a + ((parseNumber(r.cells[j]) || { n: 0 }).n), 0);
-        const diff = tv.n - sum;
-        notes.push(diff === 0 ? `In ${t.file}, the total for “${cols[j]}” (${fmt(tv.n)}) matches the rows.` : `In ${t.file}, the total row says ${fmt(tv.n)} for “${cols[j]}” but the rows add up to ${fmt(sum)} (a difference of ${fmt(Math.abs(diff))}${Math.abs(diff) <= Math.max(5, 0.0001 * tv.n) ? ", most likely rounding in the source" : ""}).`);
+        const diff = Math.abs(tv.n - sum);
+        const where = parts.length > 1 ? `${tagOf(t.file)}: ` : "";
+        if (diff && diff <= Math.max(50, 0.0001 * tv.n)) rounding = true;
+        notes.push(diff === 0 ? `${where}the total for “${cols[j]}” (${fmt(tv.n)}) matches the rows.` : `${where}the total row says ${fmt(tv.n)}, the rows add up to ${fmt(sum)} (${fmt(diff)} apart).`);
         break;
       }
     }
+    notes.forEach((n, i) => { notes[i] = n[0].toUpperCase() + n.slice(1); });
+    if (rounding) notes.push("Small gaps like these usually mean the source rounds its numbers.");
     addIssue({ id: "totals", title: `${totalRows.length} total row${totalRows.length === 1 ? "" : "s"} taken out`, text: `Rows labelled “Total” would double every sum and chart if left in. ${notes.join(" ")}`, count: totalRows.length, toggle: true, enabled: on("totals"), warn: true });
     if (on("totals")) { rows = rows.filter((r) => !totalRows.includes(r)); totalRows.forEach((r) => removed.push(["Total row", r.file, r.line, r.cells.map(str).join(" | ")])); log.push(["Total rows removed", "", totalRows.length, notes.join(" ")]); }
   }
@@ -392,7 +406,7 @@ TS.run = function (files, opts = {}) {
     const p = parseNumber(v);
     if (!p) { badNum.push([cols[j], str(v), r]); return v; }
     let n = p.n; if (types[j] === "percent") n = (p.pct || typeof v === "string" || n > 1) ? n / 100 : n;
-    if (typeof v === "string") { converted++; convCols.add(cols[j]); if (convEx.length < 3 && /[^\d.]/.test(v.trim()) && !(types[j] === "percent" && n === 0) && !convEx.some((e) => e[2] === cols[j])) convEx.push([`“${v}” (text)`, types[j] === "percent" ? `${fmt(n, "percent")} (number)` : `${String(Math.round(n * 100) / 100)} (number)`, cols[j]]); }
+    if (typeof v === "string") { converted++; convCols.add(cols[j]); if (convEx.length < 3 && /[^\d.]/.test(v.trim()) && !(types[j] === "percent" && n === 0) && !convEx.some((e) => e[2] === cols[j])) convEx.push([`“${v}” (text)`, types[j] === "percent" ? `${fmt(n, "percent")} (number)` : `${fmt(n)} (number)`, cols[j]]); }
     return n;
   }));
   if (converted) { addIssue({ id: "numbers", title: "Numbers stored as text converted", text: `${fmt(converted)} values in ${[...convCols].map((c) => `“${c}”`).join(", ")} were text (with commas, currency signs or % signs), so a spreadsheet couldn't add them up. They're real numbers now.`, count: converted, info: true, examples: convEx.map((e) => e.slice(0, 2)) }); log.push(["Numbers stored as text converted", [...convCols].join(", "), converted, convEx.map((e) => e[0] + " → " + e[1]).join("; ")]); }
@@ -483,20 +497,40 @@ TS.run = function (files, opts = {}) {
   // 12. information only: missing values and unusual numbers
   const missing = cols.map((c, j) => [c, rows.filter((r) => isBlank(r.cells[j])).length]).filter(([, n]) => n);
   if (missing.length) addIssue({ id: "missing", title: "Blank cells", text: missing.map(([c, n]) => `“${c}”: ${fmt(n)}`).join("; ") + ". Left as they are, so nothing is invented; charts will skip them.", count: missing.reduce((a, m) => a + m[1], 0), info: true });
-  const outliers = [];
+  const groups = new Map(); let outCount = 0;
   cols.forEach((c, j) => {
     if (!["number", "money"].includes(types[j])) return;
     const v = rows.map((r) => r.cells[j]).filter((x) => typeof x === "number").sort((a, b) => a - b);
     if (v.length < 20) return;
     const q = (p) => v[Math.floor(p * (v.length - 1))]; const iqr = q(0.75) - q(0.25); if (!iqr) return;
     const hi = rows.filter((r) => typeof r.cells[j] === "number" && r.cells[j] > q(0.75) + 3 * iqr);
-    if (hi.length && hi.length <= Math.max(3, 0.03 * v.length)) outliers.push([c, hi.length, hi.sort((a, b) => b.cells[j] - a.cells[j]).slice(0, 2).map((r) => `${fmt(r.cells[j], types[j])}${firstLabel(r, cols, types, labelCol) ? ` (${firstLabel(r, cols, types, labelCol)})` : ""}`)]);
+    if (!hi.length || hi.length > Math.max(3, 0.03 * v.length)) return;
+    outCount += hi.length;
+    for (const r of hi) {
+      const name = rowName(r, cols, types, labelCol) || `“${c}”`;
+      const yr = labelCol ? r.cells[cols.indexOf(labelCol)] : "";
+      const g = groups.get(name) || { cols: [], best: null };
+      if (!g.cols.includes(c)) g.cols.push(c);
+      if (!g.best || r.cells[j] > g.best.n) g.best = { n: r.cells[j], c, yr, t: types[j] };
+      groups.set(name, g);
+    }
   });
-  if (outliers.length) addIssue({ id: "outliers", title: "Unusually large values to double-check", text: outliers.map(([c, n, ex]) => `“${c}”: ${n} value${n === 1 ? "" : "s"} far above the rest, such as ${ex.join(" and ")}`).join(". ") + ". They may well be real, so nothing was changed.", count: outliers.reduce((a, o) => a + o[1], 0), info: true });
+  if (groups.size) {
+    const list = (a) => a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+    const text = [...groups].slice(0, 4).map(([name, g]) => name.startsWith("“")
+      ? `${name} has a few values far above the rest, up to ${fmt(g.best.n, g.best.t)}${g.best.yr ? ` (${g.best.yr})` : ""}.`
+      : `${name} is far above the rest in ${list(g.cols.map((c) => `“${c}”`))}, up to ${fmt(g.best.n, g.best.t)} in “${g.best.c}”${g.best.yr ? ` (${g.best.yr})` : ""}.`).join(" ");
+    addIssue({ id: "outliers", title: "Unusually large values to double-check", text: text + " This may well be real, so nothing was changed.", count: outCount, info: true });
+  }
 
   return { cols, types, currency: currencyOf, rows, issues, log, removed, labelCol, files: parts.map((p) => ({ name: p.name, notes: p.notes, headerLine: p.headerLine, rows: p.rows.length })) };
 };
 
+function rowName(r, cols, types, labelCol) {
+  const ok = (k) => typeof r.cells[k] === "string" && r.cells[k] && cols[k] !== labelCol;
+  let j = types.findIndex((t, k) => t === "text" && ok(k)); if (j < 0) j = types.findIndex((t, k) => t === "category" && ok(k));
+  return j >= 0 ? r.cells[j] : "";
+}
 function firstLabel(r, cols, types, labelCol) {
   const ok = (k) => typeof r.cells[k] === "string" && r.cells[k] && cols[k] !== labelCol;
   let j = types.findIndex((t, k) => t === "text" && ok(k)); if (j < 0) j = types.findIndex((t, k) => t === "category" && ok(k));
@@ -664,7 +698,7 @@ function renderWork() {
       <h2 id="f-h">What we found</h2>
       <p class="intro">Switch off any fix you don't want. Nothing in your original file changes.</p>
       ${fixes.length ? `<div class="issues">${fixes.map(issueHtml).join("")}</div>` : `<p>Nothing needed your approval.</p>`}
-      ${notes.length ? `<h3 style="margin:32px 0 4px">Also noted</h3><div class="issues">${notes.map(issueHtml).join("")}</div>` : ""}
+      ${notes.length ? `<h3 style="margin:40px 0 12px">Also noted</h3><div class="issues">${notes.map(issueHtml).join("")}</div>` : ""}
     </section>
 
     <section class="card" aria-labelledby="c-h">
