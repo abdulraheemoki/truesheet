@@ -184,6 +184,8 @@ footer a{color:var(--text-muted)}
 .filters .focus:has(select){width:10em}
 .filters .focus:has(#focus-in){width:min(100%,340px)}
 .lbl{font-weight:600;line-height:1.5}
+.chk{display:inline-flex;gap:var(--s2);align-items:center;min-height:44px;font-size:.9375rem;color:var(--text-muted);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
 .focus select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line-strong);border-radius:var(--r2);background:var(--surface)}
 .el{gap:var(--s3)}
 .el.wide{grid-column:1/-1}
@@ -237,6 +239,38 @@ footer a{color:var(--text-muted)}
 .dtable tr.hlrow td{font-weight:600;background:var(--accent-soft)}
 .hrow{border:0;background:none;text-align:left;font:inherit;color:inherit}
 @media(max-width:560px){.frow{grid-template-columns:minmax(0,7em) 1fr auto}.eltools select{max-width:9em}}
+.deckgrid{display:grid;gap:var(--s6)}
+@media(min-width:1000px){.deckgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.deckprev{position:sticky;top:var(--s4)}}
+.deckform{display:grid;gap:var(--s4);min-width:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s3) var(--s4)}
+.fld{display:grid;gap:4px;min-width:0}
+.fld.full{grid-column:1/-1}
+.fld label{font-weight:600;font-size:.9375rem}
+.fld input{min-height:44px;padding:8px 12px;border:1.5px solid var(--line-strong);border-radius:var(--r2);background:var(--surface);width:100%}
+.fld input::placeholder{color:#6B7686}
+.themes{border:0;padding:0;margin:0;display:grid;gap:var(--s2)}
+.themes legend{font-weight:600;margin-bottom:var(--s2)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s2)}
+.sw{display:grid;gap:4px;cursor:pointer;position:relative}
+.sw>input{position:absolute;opacity:0;width:1px;height:1px}
+.chip{display:flex;height:44px;border-radius:var(--r1);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.chip i{flex:1}.chip i:first-child{flex:2}
+.sw>input:checked+.chip{outline:3px solid var(--text);outline-offset:2px}
+.sw>input:focus-visible+.chip{outline:3px solid var(--focus);outline-offset:4px}
+.chip.own{align-items:stretch}
+.chip.own input{width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer}
+.sw .nm{font-size:.8125rem;color:var(--text-muted)}
+.coverprev{aspect-ratio:16/9;border-radius:var(--r2);padding:5% 5.5%;display:flex;flex-direction:column;overflow:hidden;container-type:inline-size;font-family:var(--sans)}
+.cp-top{display:flex;justify-content:space-between;font-weight:600;font-size:2.2cqi;min-height:2.6cqi}
+.cp-title{font-family:Cambria,Georgia,serif;font-weight:700;font-size:5.6cqi;line-height:1.1;margin-top:3cqi}
+.cp-sub{font-size:2.8cqi;margin-top:1cqi}
+.cp-num{font-family:Cambria,Georgia,serif;font-weight:700;font-size:11cqi;line-height:1;margin-top:2cqi}
+.nonum .cp-title{margin-top:auto;font-size:7cqi}.nonum .cp-sub{font-size:3.4cqi}.nonum .cp-people{margin-top:6cqi}
+.cp-what{font-weight:600;font-size:2.3cqi;margin-top:1.6cqi}
+.cp-twist{font-size:2.3cqi;margin-top:.6cqi}
+.cp-people{display:flex;gap:6cqi;margin-top:auto}
+.cp-people div{display:grid;font-size:1.8cqi}.cp-people b{font-size:2.3cqi}
+.cp-src{font-size:1.8cqi;margin-top:2cqi}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -1272,7 +1306,37 @@ if (typeof module !== "undefined") module.exports = TS;
 // native tables for tables and matrices. Runs in the browser (and in Node for tests).
 "use strict";
 (function (TS) {
-  const K = { teal: "0B5F6E", tealDark: "084A56", ink: "0F1B2D", muted: "4A5566", panel: "F4F6F8", line: "D5DBE3", data: "4F6D8A", dim: "D3DAE2", pos: "2E6FB5", neg: "C2511C", other: "9AA7B5", white: "FFFFFF", soft: "DDEEF0" };
+  const BASE = { teal: "0B5F6E", tealDark: "084A56", ink: "0F1B2D", muted: "4A5566", panel: "F4F6F8", line: "D5DBE3", data: "4F6D8A", dim: "D3DAE2", pos: "2E6FB5", neg: "C2511C", other: "9AA7B5", white: "FFFFFF", soft: "DDEEF0", cover: "0B5F6E", coverInk: "FFFFFF", coverSoft: "DDEEF0", tint: "DDEEF0" };
+  let K = BASE;
+  // colour themes: cover ground, accent (key numbers and the highlighted bar), plain data bars, cover text.
+  // Every text colour passes WCAG AA on its ground; data bars are at least 3:1 on white.
+  TS.THEMES = [
+    { id: "teal", name: "Teal", cover: "0B5F6E", accent: "0B5F6E", data: "4F6D8A", coverSoft: "DDEEF0", tint: "DDEEF0" },
+    { id: "navy", name: "Navy", cover: "1E2761", accent: "2B4C9B", data: "5A6B8C", coverSoft: "D6DDF5", tint: "E1E7F7" },
+    { id: "ocean", name: "Ocean", cover: "0B4F8A", accent: "0B5CA8", data: "5B7895", coverSoft: "D8E8F7", tint: "DDEBF8" },
+    { id: "forest", name: "Forest", cover: "2C5F2D", accent: "2C5F2D", data: "5F7F63", coverSoft: "DCEBD5", tint: "E2EFDD" },
+    { id: "plum", name: "Plum", cover: "5B2A6E", accent: "6B3483", data: "7A6B86", coverSoft: "EADCF0", tint: "F0E6F4" },
+    { id: "burgundy", name: "Burgundy", cover: "7A1F2B", accent: "8E2433", data: "7D6066", coverSoft: "F3DADD", tint: "F6E3E5" },
+    { id: "terracotta", name: "Terracotta", cover: "9E3F27", accent: "9E3F27", data: "8C6F66", coverSoft: "F7E1D9", tint: "F8E6DF" },
+    { id: "coral", name: "Slate and coral", cover: "334155", accent: "C2364A", data: "64748B", coverSoft: "E2E8F0", tint: "F8E1E4" },
+    { id: "gold", name: "Black and gold", cover: "111111", accent: "8A6200", data: "6B6B6B", coverSoft: "E9D9A6", tint: "F5ECD2" },
+    { id: "charcoal", name: "Charcoal", cover: "2B2F36", accent: "2B2F36", data: "7A828C", coverSoft: "E3E6EA", tint: "E6E8EB" },
+    { id: "paper", name: "Light", cover: "F4F6F8", accent: "0B5F6E", data: "4F6D8A", coverSoft: "4A5566", coverInk: "0F1B2D", tint: "DDEEF0" },
+  ];
+  const lum = (h) => { const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const mix = (a, b, t) => [0, 2, 4].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("").toUpperCase();
+  TS.contrast = ratio;
+  // a theme from one brand colour: darken until text on it passes, then derive the rest
+  TS.themeFrom = function (hex) {
+    let c = String(hex || "").replace("#", "").toUpperCase(); if (!/^[0-9A-F]{6}$/.test(c)) c = "0B5F6E";
+    let cover = c; const darkInk = ratio("0F1B2D", c) >= 7 && ratio("FFFFFF", c) < 4.5;
+    if (!darkInk) for (let i = 0; i < 20 && ratio("FFFFFF", cover) < 4.6; i++) cover = mix(cover, "000000", 0.08);
+    let accent = cover; for (let i = 0; i < 20 && ratio(accent, "FFFFFF") < 4.5; i++) accent = mix(accent, "000000", 0.08);
+    let data = mix(accent, "6B7686", 0.55); for (let i = 0; i < 20 && ratio(data, "FFFFFF") < 3.2; i++) data = mix(data, "000000", 0.08);
+    return { id: "custom", name: "Your colour", cover, accent, data, coverInk: darkInk ? "0F1B2D" : "FFFFFF", coverSoft: darkInk ? (() => { let t = 0.6, x = mix(cover, "0F1B2D", t); while (ratio(x, cover) < 4.6 && t < 1) { t += 0.05; x = mix(cover, "0F1B2D", Math.min(1, t)); } return x; })() : (() => { let t = 0.8, x = mix(cover, "FFFFFF", t); while (ratio(x, cover) < 4.6 && t < 1) { t += 0.04; x = mix(cover, "FFFFFF", Math.min(1, t)); } return x; })(), tint: mix(accent, "FFFFFF", 0.85) };
+  };
+  function useTheme(t) { t = t || TS.THEMES[0]; K = Object.assign({}, BASE, { teal: t.accent, data: t.data, cover: t.cover, coverInk: t.coverInk || "FFFFFF", coverSoft: t.coverSoft, tint: t.tint, soft: t.tint }); }
   const SER = ["1E6CC4", "F47230", "00B894", "F2A600", "EE7FAC", "008A17"];
   const FONT = "Calibri", HEAD = "Cambria";
   const W = 10, H = 5.625, X0 = 0.5, Y0 = 1.15, CW = 9, CH = 3.75;
@@ -1281,29 +1345,38 @@ if (typeof module !== "undefined") module.exports = TS;
   const clip = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + "…" : String(s));
   const axis = (o) => Object.assign({ catAxisLabelColor: K.muted, valAxisLabelColor: K.muted, catAxisLabelFontFace: FONT, valAxisLabelFontFace: FONT, catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, valGridLine: { color: "E3E8EE", size: 0.75 }, catGridLine: { style: "none" }, catAxisLineShow: true, catAxisLineColor: "6B7686", valAxisLineShow: false, dataLabelFontFace: FONT, dataLabelFontSize: 10, dataLabelColor: K.ink, legendFontFace: FONT, legendFontSize: 11, legendColor: K.ink }, o);
 
-  TS.buildDeck = function (PptxGenJS, { c, d, els, title, sources, issues, made }) {
+  TS.buildDeck = function (PptxGenJS, { c, d, els, title, sources, issues, made, credit, cover, theme }) {
+    useTheme(theme); cover = cover || {};
+    const meta = deckMeta(c, sources); title = c.focus ? c.focus.value : meta.subject;
     const clip0 = clip;
     const pres = new PptxGenJS();
     pres.layout = "LAYOUT_16x9";
     pres.title = title; pres.author = "TrueSheet"; pres.subject = "Dashboard made with TrueSheet";
     pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
-    pres.defineSlideMaster({ title: "TS_TITLE", background: { color: K.teal },
-      objects: [{ placeholder: { options: { name: "title", type: "title", x: X0, y: 0.5, w: 9, h: 0.6, fontFace: HEAD, fontSize: 24, bold: true, color: K.white, valign: "top", align: "left", margin: 0 }, text: "" } },
-        { text: { text: "Made with TrueSheet. Nothing was uploaded to make this deck.", options: { x: X0, y: 5.05, w: 9, h: 0.25, fontFace: FONT, fontSize: 10, color: K.soft, margin: 0 } } }] });
+    pres.defineSlideMaster({ title: "TS_TITLE", background: { color: K.cover },
+      objects: [{ placeholder: { options: { name: "title", type: "title", x: X0, y: 0.5, w: 9, h: 0.95, fontFace: HEAD, fontSize: 32, bold: true, color: K.coverInk, valign: "bottom", align: "left", margin: 0 }, text: "" } },
+] });
     pres.defineSlideMaster({ title: "TS_CONTENT", background: { color: K.white },
       margin: [0.5, 0.5, 0.55, 0.5],
       objects: [{ placeholder: { options: { name: "title", type: "title", x: X0, y: 0.3, w: 9, h: 0.75, fontFace: HEAD, fontSize: 22, bold: true, color: K.ink, valign: "middle", align: "left", margin: 0 }, text: "" } },
-        { text: { text: "TrueSheet", options: { x: X0, y: 5.25, w: 4, h: 0.25, fontFace: FONT, fontSize: 9, color: K.muted, margin: 0 } } }],
+        { text: { text: meta.source, options: { x: X0, y: 5.25, w: 7, h: 0.25, fontFace: FONT, fontSize: 9, color: K.muted, margin: 0 } } }],
       slideNumber: { x: 9.0, y: 5.25, w: 0.5, h: 0.25, fontFace: FONT, fontSize: 9, color: K.muted, align: "right" } });
 
     // 1. the hook: one huge number and one short line, not a plain title card
     pres.addSection({ title: "Overview" });
     let s = pres.addSlide({ masterName: "TS_TITLE", sectionTitle: "Overview" });
-    s.addText(clip(title, 60), { placeholder: "title" });
-    const k0 = d.kpis[0] || { value: "", label: "", sub: "" };
-    s.addText(k0.value, { x: X0, y: 1.25, w: 9, h: 1.7, fontFace: HEAD, fontSize: String(k0.value).length > 9 ? 80 : 104, bold: true, color: K.white, valign: "middle", margin: 0, isTextBox: true, objectName: "Hook number" });
-    s.addText([{ text: k0.label + (k0.sub ? `, ${k0.sub}.` : "."), options: { breakLine: true } }, { text: firstSentence(d.findings.find((f) => /closest to it in size/.test(f)) || d.findings[1] || d.findings[0] || "", 24), options: { color: K.soft } }], { x: X0, y: 3.05, w: 8.4, h: 1.2, fontFace: FONT, fontSize: 18, color: K.white, valign: "top", margin: 0, paraSpaceAfter: 6, isTextBox: true });
-    s.addText(`From ${sources}. ${made}`, { x: X0, y: 4.55, w: 9, h: 0.35, fontFace: FONT, fontSize: 11, color: K.soft, margin: 0, isTextBox: true });
+    const cp = TS.coverParts(c, d, cover, made, sources);
+    if (cp.top) s.addText(clip(cp.top, 60), { x: X0, y: 0.25, w: 5.8, h: 0.28, fontFace: FONT, fontSize: 12, bold: true, color: K.coverSoft, margin: 0, isTextBox: true, objectName: "Organisation" });
+    if (cp.note) s.addText(clip(cp.note, 30), { x: 6.5, y: 0.25, w: 3, h: 0.28, fontFace: FONT, fontSize: 12, bold: true, color: K.coverSoft, align: "right", margin: 0, isTextBox: true, objectName: "Label" });
+    if (cp.number) s.addText(clip(cp.title, 90), { placeholder: "title" });
+    else s.addText(clip(cp.title, 90), { x: X0, y: 1.2, w: 9, h: 1.6, fontFace: HEAD, fontSize: 40, bold: true, color: K.coverInk, valign: "bottom", margin: 0, isTextBox: true, objectName: "Title" });
+    if (cp.sub) s.addText(clip(cp.sub, 120), { x: X0, y: cp.number ? 1.5 : 2.95, w: 9, h: 0.4, fontFace: FONT, fontSize: cp.number ? 16 : 20, color: K.coverSoft, margin: 0, isTextBox: true });
+    if (cp.number) {
+      s.addText(cp.number, { x: X0, y: 1.9, w: 9, h: 1.2, fontFace: HEAD, fontSize: String(cp.number).length > 9 ? 66 : 80, bold: true, color: K.coverInk, valign: "middle", margin: 0, isTextBox: true, objectName: "Headline number" });
+      s.addText([{ text: cp.what, options: { breakLine: !!cp.twist, bold: true } }].concat(cp.twist ? [{ text: cp.twist, options: { color: K.coverSoft } }] : []), { x: X0, y: 3.15, w: 8.6, h: 1.05, fontFace: FONT, fontSize: 15, color: K.coverInk, valign: "top", margin: 0, paraSpaceAfter: 6, isTextBox: true });
+    }
+    cp.people.forEach(([lab, val], i) => s.addText([{ text: lab, options: { fontSize: 10, color: K.coverSoft, breakLine: true } }, { text: clip(val, 40), options: { fontSize: 13, bold: true, color: K.coverInk } }], { x: X0 + i * 3.05, y: cp.number ? 4.3 : 3.9, w: 2.9, h: 0.55, fontFace: FONT, valign: "top", margin: 0, isTextBox: true, objectName: lab }));
+    s.addText(cp.source, { x: X0, y: 5.0, w: 9, h: 0.3, fontFace: FONT, fontSize: 10, color: K.coverSoft, margin: 0, isTextBox: true });
 
     // 2. headline numbers + findings
     s = pres.addSlide({ masterName: "TS_CONTENT", sectionTitle: "Overview" });
@@ -1355,12 +1428,54 @@ if (typeof module !== "undefined") module.exports = TS;
     pres.addSection({ title: "About this data" });
     s = pres.addSlide({ masterName: "TS_CONTENT", sectionTitle: "About this data" });
     s.addText("About this data", { placeholder: "title" });
-    const lines = [`Source: ${sources}.`, `${c.r.rows.length.toLocaleString("en-GB")} rows and ${c.r.cols.length} columns after cleaning.`].concat(issues.slice(0, 6).map((i) => i)).concat(["Findings describe what's in the data. They don't say why it happened."]);
-    s.addText("Make your own from any spreadsheet, free: abdulraheemoki.github.io/truesheet", { x: X0, y: 4.75, w: CW, h: 0.3, fontFace: FONT, fontSize: 12, bold: true, color: K.teal, margin: 0, isTextBox: true });
+    const lines = [`${meta.source}${meta.source.includes(sources) ? "" : ` (${sources})`}.`, `${c.r.rows.length.toLocaleString("en-GB")} rows and ${c.r.cols.length} columns after cleaning.`].concat(issues.slice(0, 6).map((i) => i)).concat(["Findings describe what's in the data. They don't say why it happened."]);
+    if (credit) s.addText("Made with TrueSheet, free at abdulraheemoki.github.io/truesheet", { x: X0, y: 4.8, w: CW, h: 0.3, fontFace: FONT, fontSize: 11, color: K.muted, margin: 0, isTextBox: true });
     s.addText(lines.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < lines.length - 1, paraSpaceAfter: 4 } })), { x: X0, y: Y0, w: CW, h: 3.5, fontFace: FONT, fontSize: 13, color: K.ink, valign: "top", margin: 0, isTextBox: true });
     return pres;
   };
 
+
+
+  // what the data is about, read from the notes above the table (e.g. HESA's "Title" and "Data source")
+  function deckMeta(c, sources) {
+    const notes = (c.r.files || []).flatMap((f) => f.notes || []);
+    const get = (re) => { const n = notes.find(([k]) => re.test(String(k || ""))); return n ? String(n[1]).trim() : ""; };
+    let subject = get(/^title$/i) || (notes.find(([k, v]) => !k && v && String(v).length > 8) || [])[1] || "";
+    subject = String(subject).replace(/^table\s*[\w.]+\s*[-–:]\s*/i, "").replace(/\s+export$/i, "").replace(/\s+[-–]\s+/, " – ").trim();
+    const m = c.s.mj === undefined ? "Rows" : c.cols[c.s.mj]; const g = c.s.groups[0];
+    if (!subject) subject = `${m} by ${g !== undefined ? c.cols[g] : "row"}`;
+    subject = subject.charAt(0).toUpperCase() + subject.slice(1);
+    const noun = (subject.match(/^(.*?)\s+by\s+/i) || [])[1] || (/^(grand\s*)?total$/i.test(m) ? "" : m);
+    const src = get(/^(data\s*)?source$/i);
+    return { subject, noun, source: src ? `Source: ${src}` : `Source: ${sources}` };
+  }
+
+  // everything the cover shows, shared by the slide and the on-screen preview; empty fields are left out
+  TS.coverParts = function (c, d, cover, made, sources) {
+    cover = cover || {}; const T = (t) => String(t || "").trim(); const meta = deckMeta(c, sources || "");
+    const auto = c.focus ? c.focus.value : meta.subject;
+    const title = T(cover.title) || auto;
+    const sub = T(cover.subtitle) || (c.focus && !T(cover.title) ? meta.subject : "");
+    const top = T(cover.org), note = T(cover.note);
+    const people = [["Prepared by", T(cover.by)], ["Prepared for", T(cover.for)], ["Date", T(cover.date)]].filter((x) => x[1]);
+    const hk = cover.showNumber === false ? null : hookOf(c, d, meta);
+    return { title, auto, sub, top, note, people, number: hk ? hk.number : "", what: hk ? hk.what : "", twist: hk ? hk.twist : "", source: `${meta.source}.${T(cover.date) ? "" : " " + (made || "")}`.trim() };
+  };
+  TS.deckTitle = (c) => deckMeta(c, "").subject;
+  function hookOf(c, d, meta) {
+    const m = c.s.mj === undefined ? -1 : c.s.mj; const F = (n) => c.fmt(n, m);
+    const what0 = meta.noun ? (/^[A-Z][a-z]/.test(meta.noun) ? meta.noun.charAt(0).toLowerCase() + meta.noun.slice(1) : meta.noun) : (m >= 0 ? c.cols[m].toLowerCase() : "rows");
+    const who = c.focus ? `${c.focus.value}: ${what0}` : `${what0.charAt(0).toUpperCase() + what0.slice(1)}${meta.noun ? "" : ""}`;
+    let number = d.kpis[0] ? d.kpis[0].value : ""; let what = `${who}${c.scopeText}.`;
+    if (c.hasTime && m >= 0) {
+      const t = TS.elData(c, { shape: "time", kind: "column", m }).series[0].values; const ci = c.snapshot ? c.periods.indexOf(c.cur) : t.length - 1; const fi = t.findIndex((v) => v !== 0);
+      number = F(t[ci]);
+      const ch = fi >= 0 && fi < ci && t[fi] ? Math.round(((t[ci] - t[fi]) / Math.abs(t[fi])) * 100) : null;
+      what = `${who} in ${c.L(c.periods[ci])}${ch !== null ? `, ${ch >= 0 ? "up" : "down"} ${Math.abs(ch)}% since ${c.L(c.periods[fi])}` : ""}.`;
+    }
+    const pickF = c.focus ? d.findings.find((f) => /closest to it in size/.test(f)) || d.findings.find((f) => /ranks/.test(f)) : d.findings.find((f) => /biggest of/.test(f)) || d.findings.find((f) => /is the largest/.test(f));
+    return { number, what, twist: pickF ? firstSentence(pickF, 26) : "" };
+  }
 
   function firstSentence(t, maxWords) { const s1 = String(t).split(/(?<=\.)\s/)[0]; const w = s1.split(/\s+/); return w.length > maxWords ? w.slice(0, maxWords).join(" ") + "…" : s1; }
   const pct1 = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
@@ -1578,7 +1693,7 @@ async function load(list) {
       if (f.size > 60 * 1024 * 1024) throw new Error(`${f.name} is over 60 MB. Split it into smaller files or remove columns you don't need, then try again.`);
       read.push(await readFile(f));
     }
-    files = read; opts = { off: {}, on: {}, types: {} }; page = 0; view = "clean"; focus = null; els = null; period = null;
+    files = read; opts = { off: {}, on: {}, types: {} }; page = 0; view = "clean"; focus = null; els = null; period = null; deck.title = ""; deck.subtitle = "";
     run();
   } catch (e) {
     console.error(e);
@@ -1630,7 +1745,7 @@ function renderStart(error) {
     <div><h3>Where your data goes</h3><p>Nowhere. Files are read inside this browser tab. Nothing is uploaded or stored, so it's safe for sales figures, student numbers and customer lists.</p></div>
   </section>`;
   $("#pick").onclick = () => $("#file").click();
-  $("#sample").onclick = () => { files = [{ name: TS_SAMPLE.name, sheets: [{ name: "Sheet1", aoa: TS_SAMPLE.aoa, merges: [] }], sheet: 0 }]; opts = { off: {}, on: {}, types: {} }; page = 0; view = "clean"; focus = null; els = null; period = null; run(); };
+  $("#sample").onclick = () => { files = [{ name: TS_SAMPLE.name, sheets: [{ name: "Sheet1", aoa: TS_SAMPLE.aoa, merges: [] }], sheet: 0 }]; opts = { off: {}, on: {}, types: {} }; page = 0; view = "clean"; focus = null; els = null; period = null; deck.title = ""; deck.subtitle = ""; run(); };
   const drop = $("#drop");
   ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));
@@ -1695,7 +1810,7 @@ function renderWork() {
     <div class="stack" id="v-dash" role="tabpanel" aria-labelledby="tab-dash"${view === "dash" ? "" : " hidden"}></div>
   </div>`;
   renderPreview();
-  $("#again").onclick = () => { files = []; result = null; view = "clean"; focus = null; els = null; period = null; renderStart(); window.scrollTo(0, 0); };
+  $("#again").onclick = () => { files = []; result = null; view = "clean"; focus = null; els = null; period = null; deck.title = ""; deck.subtitle = ""; renderStart(); window.scrollTo(0, 0); };
   $("#dl").onclick = $("#dl-top").onclick = downloadXlsx;
   $("#dl-csv").onclick = downloadCsv;
   const setView = (v) => { view = v; $("#v-clean").hidden = v !== "clean"; $("#v-dash").hidden = v !== "dash"; $("#tab-clean").setAttribute("aria-selected", v === "clean"); $("#tab-dash").setAttribute("aria-selected", v === "dash"); if (v === "dash") renderDash(); };
@@ -1714,7 +1829,9 @@ function renderWork() {
 const SERIES = ["#1E6CC4", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17"];
 const SERIES_INK = ["#FFFFFF", "#0F1B2D", "#0F1B2D", "#0F1B2D", "#0F1B2D", "#FFFFFF"];
 const C = { data: "#4F6D8A", dim: "#D3DAE2", accent: "#0B5F6E", pos: "#2E6FB5", neg: "#C2511C", other: "#9AA7B5", grid: "#E3E8EE", axis: "#6B7686", text: "#0F1B2D", muted: "#4A5566" };
-let els = null, elsKey = "", period = null, uid = 0;
+let els = null, elsKey = "", period = null, uid = 0, credit = false;
+const today = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+let deck = { title: "", subtitle: "", org: "", by: "", for: "", date: today(), note: "", showNumber: true, theme: "teal", custom: "#0B5F6E" };
 const compact = (n, cur) => { const sym = cur ? (SYMBOL[cur] || "") : ""; const a = Math.abs(n); const s = a >= 1e9 ? (a / 1e9).toFixed(a >= 1e10 ? 0 : 1) + "bn" : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "m" : a >= 1e4 ? Math.round(a / 1e3) + "k" : a >= 1e3 ? (a / 1e3).toFixed(1) + "k" : String(Math.round(a * 100) / 100); return (n < 0 ? "−" : "") + sym + s.replace(".0", ""); };
 function ticks(min, max, n = 4) { if (max <= min) max = min + 1; const raw = (max - min) / n; const p = Math.pow(10, Math.floor(Math.log10(raw))); const st = [1, 2, 2.5, 5, 10].map((k) => k * p).find((v) => v >= raw); const out = []; for (let v = Math.floor(min / st) * st; v <= max + st * 0.0001; v += st) out.push(Math.round(v * 1e6) / 1e6); if (out[out.length - 1] < max) out.push(out[out.length - 1] + st); return out; }
 const pctOf = (v, t) => (t ? Math.round((v / t) * 1000) / 10 + "%" : "");
@@ -1834,7 +1951,7 @@ function renderDash() {
       <div class="dhead">
         <div><h2 id="dash-h">${focus ? esc(focus.value) : "The whole picture"}</h2>
         <p class="intro" style="margin:var(--s2) 0 0">${focus ? `Highlighted in every chart. <button type="button" class="linkish" id="unfocus">Back to the whole picture</button>` : fopts.length ? "Pick a name to see how it compares, or click any bar." : `Built from the cleaned table: ${esc(d.measure)}.`}</p>
-        <button type="button" class="btn" id="dl-pptx" style="margin-top:var(--s3)">Download PowerPoint</button></div>
+        <div class="row" style="margin-top:var(--s3)"><button type="button" class="btn" id="dl-pptx">Download PowerPoint</button><a href="#slides" class="small" id="to-slides">Cover and colours</a></div></div>
         <div class="filters">
           ${d.periods.length ? `<div class="focus"><label for="period-in">${esc(result.cols[c.s.time.j])}</label><select id="period-in">${d.periods.map((p) => `<option value="${esc(p.key)}"${p.key === d.period ? " selected" : ""}>${esc(p.label)}</option>`).join("")}</select></div>` : ""}
           ${fopts.length ? `<div class="focus"><label for="focus-in">Focus on</label><input id="focus-in" list="focus-list" type="search" autocomplete="off" placeholder="Type a name" value="${focus ? esc(focus.value) : ""}"><datalist id="focus-list">${allVals.map((x) => `<option value="${esc(x.v)}">${fopts.length > 1 ? esc(x.col) : ""}</option>`).join("")}</datalist><p class="small muted" id="focus-msg" aria-live="polite"></p></div>` : ""}
@@ -1850,6 +1967,27 @@ function renderDash() {
         <label for="add-sel">Add an element</label>
         <div class="row"><select id="add-sel">${catalog.map((x, i) => `<option value="${i}">${esc(x.label)}</option>`).join("")}</select><button type="button" class="btn" id="add-btn">Add</button><button type="button" class="btn quiet" id="reset-els">Reset to the suggested layout</button></div>
         <p class="small muted">The PowerPoint has one slide per element, in this order, with editable charts and tables. It's made on this device like everything else.</p>
+      </div>
+    </section>
+    <section class="card" id="slides" aria-labelledby="slides-h">
+      <h2 id="slides-h">Your slides</h2>
+      <p class="intro">Everything here is optional. Leave a box empty and it stays off the cover.</p>
+      <div class="deckgrid">
+        <div class="deckform">
+          <div class="fields">
+            ${[["title", "Title", "text", TS.coverParts(c, d, {}, "", "").auto], ["subtitle", "Subtitle", "text", "For example: Enrolment review for the board"], ["org", "Organisation", "text", "For example: Hertfordshire Business School"], ["by", "Prepared by", "text", "Your name or team"], ["for", "Prepared for", "text", "Who will read it"], ["date", "Date", "text", ""], ["note", "Label", "text", "For example: Draft or Confidential"]].map(([k, l, t, ph]) => `<div class="fld${k === "title" || k === "subtitle" ? " full" : ""}"><label for="cv-${k}">${l}</label><input id="cv-${k}" data-cover="${k}" type="${t}" value="${esc(deck[k])}" placeholder="${esc(ph)}" autocomplete="off"></div>`).join("")}
+          </div>
+          <label class="chk"><input type="checkbox" id="cv-num"${deck.showNumber ? " checked" : ""}> Show the headline number on the cover</label>
+          <fieldset class="themes"><legend>Colours</legend>
+            <div class="swatches">${TS.THEMES.map((t) => `<label class="sw" title="${esc(t.name)}"><input type="radio" name="theme" value="${t.id}"${deck.theme === t.id ? " checked" : ""}><span class="chip"><i style="background:#${t.cover}"></i><i style="background:#${t.accent}"></i><i style="background:#${t.data}"></i></span><span class="nm">${esc(t.name)}</span></label>`).join("")}
+              <label class="sw"><input type="radio" name="theme" value="custom"${deck.theme === "custom" ? " checked" : ""}><span class="chip own"><input type="color" id="cv-color" value="${esc(deck.custom)}" aria-label="Pick your brand colour"></span><span class="nm">Your colour</span></label>
+            </div>
+            <p class="small muted">Text is checked for contrast on every theme. A very light or bright brand colour is darkened slightly where needed so it stays readable.</p>
+          </fieldset>
+          <label class="chk"><input type="checkbox" id="credit"${credit ? " checked" : ""}> Add a small “Made with TrueSheet” credit to the last slide</label>
+          <div><button type="button" class="btn primary" id="dl-pptx2">Download PowerPoint</button></div>
+        </div>
+        <div class="deckprev"><p class="small muted" style="margin-bottom:var(--s2)">Cover preview</p><div class="coverprev" id="coverprev" aria-live="polite"></div></div>
       </div>
     </section>`;
   const rerender = (scrollTo) => { const y = window.scrollY; renderDash(); window.scrollTo(0, y); if (scrollTo) { const t = $("#el-" + scrollTo); if (t) t.scrollIntoView({ block: "center" }); } };
@@ -1872,6 +2010,15 @@ function renderDash() {
   $("#add-btn").onclick = () => { const it = catalog[+$("#add-sel").value]; if (!it) return; const el = Object.assign({ id: ++uid }, it.el); els.push(el); rerender(el.id); toast("Added at the end of the dashboard."); };
   $("#reset-els").onclick = () => { els = null; rerender(); };
   $("#dl-pptx").onclick = () => downloadPptx($("#dl-pptx"));
+  $("#credit").onchange = (e) => { credit = e.target.checked; };
+  $("#dl-pptx2").onclick = () => downloadPptx($("#dl-pptx2"));
+  $("#to-slides").onclick = (e) => { e.preventDefault(); $("#slides").scrollIntoView({ block: "start" }); $("#cv-title").focus({ preventScroll: true }); };
+  const prev = () => drawCover(c, d);
+  host.querySelectorAll("[data-cover]").forEach((inp) => (inp.oninput = () => { deck[inp.dataset.cover] = inp.value; prev(); }));
+  $("#cv-num").onchange = (e) => { deck.showNumber = e.target.checked; prev(); };
+  host.querySelectorAll('input[name="theme"]').forEach((r) => (r.onchange = () => { deck.theme = r.value; prev(); }));
+  $("#cv-color").oninput = (e) => { deck.custom = e.target.value; deck.theme = "custom"; host.querySelector('input[name="theme"][value="custom"]').checked = true; prev(); };
+  prev();
   host.querySelectorAll("[data-focus]").forEach((b) => { const go = () => { const f = { col: b.dataset.focusCol, value: b.dataset.focus }; setFocus(focus && focus.col === f.col && focus.value === f.value ? null : f); }; b.onclick = go; b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
   const tipEl = $("#tip");
   host.querySelectorAll("[data-tip]").forEach((el) => {
@@ -1879,20 +2026,31 @@ function renderDash() {
     el.addEventListener("mouseleave", () => (tipEl.hidden = true));
   });
 }
+const deckTheme = () => (deck.theme === "custom" ? TS.themeFrom(deck.custom) : TS.THEMES.find((t) => t.id === deck.theme) || TS.THEMES[0]);
+function drawCover(c, d) {
+  const t = deckTheme(); const cp = TS.coverParts(c, d, deck, "Made " + today() + ".", files.map((f) => f.name).join(", "));
+  const ink = "#" + (t.coverInk || "FFFFFF"), soft = "#" + t.coverSoft;
+  $("#coverprev").style.cssText = `background:#${t.cover};color:${ink}`; $("#coverprev").classList.toggle("nonum", !cp.number);
+  $("#coverprev").innerHTML = `<div class="cp-top"><span style="color:${soft}">${esc(cp.top)}</span><span style="color:${soft}">${esc(cp.note)}</span></div>
+    <p class="cp-title">${esc(cp.title)}</p>${cp.sub ? `<p class="cp-sub" style="color:${soft}">${esc(cp.sub)}</p>` : ""}
+    ${cp.number ? `<p class="cp-num">${esc(cp.number)}</p><p class="cp-what">${esc(cp.what)}</p>${cp.twist ? `<p class="cp-twist" style="color:${soft}">${esc(cp.twist)}</p>` : ""}` : ""}
+    ${cp.people.length ? `<div class="cp-people">${cp.people.map(([l, v]) => `<div><span style="color:${soft}">${esc(l)}</span><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
+    <p class="cp-src" style="color:${soft}">${esc(cp.source)}</p>`;
+}
 async function downloadPptx(btn) {
   const label = btn.textContent; btn.disabled = true; btn.textContent = "Making slides…";
   try {
     const c = TS.ctx(result, focus, period); const d = TS.dash(result, focus, period);
-    const title = focus ? focus.value : files.length > 1 ? `${files.length} files combined` : files[0].name.replace(/\.[^.]+$/, "");
+    const title = focus ? focus.value : (TS.deckTitle ? TS.deckTitle(c) : "") || (files.length > 1 ? `${files.length} files combined` : files[0].name.replace(/\.[^.]+$/, ""));
     const sources = files.map((f) => f.name).join(", ");
     const issues = result.issues.filter((i) => i.toggle ? i.enabled : true).map((i) => i.title);
     const made = "Made " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + ".";
-    const pres = TS.buildDeck(PptxGenJS, { c, d, els, title, sources, issues, made });
+    const pres = TS.buildDeck(PptxGenJS, { c, d, els, title, sources: sources.length > 80 ? `${files[0].name} and ${files.length - 1} more` : sources, issues, made, credit, cover: deck, theme: deckTheme() });
     const buf = await pres.write({ outputType: "arraybuffer" });
     // tidy the zip: folder entries can stop the file opening through cloud storage
     const src = await JSZip.loadAsync(buf); const zip = new JSZip(); for (const k of Object.keys(src.files)) { const f = src.files[k]; if (!f.dir) zip.file(k, await f.async("uint8array"), { createFolders: false }); }
     const blob = await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation", compression: "DEFLATE" });
-    await saveFile(blob, `${title.replace(/[^\w\- ]+/g, "").trim() || "dashboard"} - TrueSheet.pptx`);
+    await saveFile(blob, `${(deck.title.trim() || title).replace(/[^\w\- ]+/g, "").trim() || "dashboard"} - TrueSheet.pptx`);
   } catch (e) { console.error(e); toast("Sorry, the slides couldn't be made. Try removing the last element you added."); }
   btn.disabled = false; btn.textContent = label;
 }
