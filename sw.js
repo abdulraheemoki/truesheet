@@ -1,7 +1,7 @@
 /* TrueSheet offline cache. Same-origin only, so nothing is fetched from a third party.
    The page is served from /truesheet/ on GitHub Pages; relative URLs keep that scope. */
 "use strict";
-const CACHE = "truesheet-v1";
+const CACHE = "truesheet-v2";
 const CORE = ["./index.html", "./", "./sw.js"];
 
 self.addEventListener("install", (event) => {

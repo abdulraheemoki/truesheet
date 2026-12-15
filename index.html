@@ -188,6 +188,8 @@ footer a{color:var(--text-muted)}
 .lbl{font-weight:600;line-height:1.5}
 .chk{display:inline-flex;gap:var(--s2);align-items:center;min-height:44px;font-size:.9375rem;color:var(--text-muted);cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--accent)}
+.keepfile{display:flex;gap:var(--s3);align-items:flex-start;margin-top:var(--s3);max-width:68ch;color:var(--text);font-size:.9375rem;cursor:pointer}
+.keepfile input{width:22px;height:22px;margin-top:1px;flex:none;accent-color:var(--accent)}
 .focus select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line-strong);border-radius:var(--r2);background:var(--surface)}
 .el{gap:var(--s3)}
 .el.wide{grid-column:1/-1}
@@ -2241,7 +2243,7 @@ function renderStart(error) {
   <section class="facts" aria-label="What TrueSheet does">
     <div><h3>What it fixes</h3><ul><li>Titles and notes above the real table</li><li>Numbers stored as text, like “£1,200”, “45%” or “1.234,56”</li><li>“Total”, “Subtotal” and “North Total” rows that double every sum</li><li>“London”, “london ” and “LONDON” counted as three places</li><li>Mixed date formats and exact duplicate rows</li></ul></div>
     <div><h3>What it never does</h3><p>Change anything you haven't seen. Every fix has a switch, and possible typos are only merged when you tick them. Your original file is never touched.</p></div>
-    <div><h3>Where your data goes</h3><p>Nowhere. Files are read inside this browser tab and never uploaded, so it's safe for sales figures, student numbers and customer lists. The file you loaded stays on this device, so a reload brings it back. Layout choices are remembered here too, and you can clear them.</p></div>
+    <div><h3>Where your data goes</h3><p>Nowhere. Files are read inside this browser tab and never uploaded, so it's safe for sales figures, student numbers and customer lists. A reload starts fresh: your file is not kept on this computer unless you tick “Keep this file on this computer if the page reloads. Only tick this on your own device.” Layout choices are remembered in this browser, and you can clear them.</p></div>
   </section>`;
   $("#pick").onclick = () => $("#file").click();
   document.querySelectorAll("[data-sample]").forEach((b) => (b.onclick = () => loadSample(b.dataset.sample)));
@@ -2265,7 +2267,8 @@ function renderWork() {
   <div class="work">
     <div class="head">
       <div><h1 style="font-size:clamp(1.5rem,3vw,2rem);max-width:none">${esc(files.length > 1 ? plural(files.length, "file") + " combined" : files[0].name)}</h1>
-      <p class="muted" style="margin-top:8px">${plural(r.rows.length, "row")} and ${plural(r.cols.length, "column")} after cleaning. ${r.issues.length ? `${plural(r.issues.length, "thing")} to look at below.` : "Nothing needed fixing."}</p></div>
+      <p class="muted" style="margin-top:8px">${plural(r.rows.length, "row")} and ${plural(r.cols.length, "column")} after cleaning. ${r.issues.length ? `${plural(r.issues.length, "thing")} to look at below.` : "Nothing needed fixing."}</p>
+      <label class="keepfile"><input type="checkbox" id="keep-file"${keepFile ? " checked" : ""}> Keep this file on this computer if the page reloads. Only tick this on your own device.</label></div>
       <div class="row"><button class="btn quiet" type="button" id="again">Start again</button><button class="btn primary" type="button" id="dl-top">Download clean Excel</button></div>
     </div>
     <div class="tabs" role="tablist" aria-label="Views">
@@ -2309,7 +2312,7 @@ function renderWork() {
     <div class="stack" id="v-dash" role="tabpanel" aria-labelledby="tab-dash"${view === "dash" ? "" : " hidden"}></div>
   </div>`;
   renderPreview();
-  $("#again").onclick = () => { files = []; result = null; view = "clean"; focus = null; els = null; period = null; showing = { m: null, agg: null }; altView = null; compare = null; filters = []; pendingRestore = true; deck.title = ""; deck.subtitle = ""; clearSession(); renderStart(); window.scrollTo(0, 0); };
+  $("#again").onclick = async () => { files = []; result = null; view = "clean"; focus = null; els = null; period = null; showing = { m: null, agg: null }; altView = null; compare = null; filters = []; pendingRestore = true; deck.title = ""; deck.subtitle = ""; await clearSession(); renderStart(); window.scrollTo(0, 0); };
   $("#dl").onclick = $("#dl-top").onclick = downloadXlsx;
   $("#dl-csv").onclick = downloadCsv;
   const setView = (v) => { view = v; $("#v-clean").hidden = v !== "clean"; $("#v-dash").hidden = v !== "dash"; $("#tab-clean").setAttribute("aria-selected", v === "clean"); $("#tab-dash").setAttribute("aria-selected", v === "dash"); if (v === "dash") renderDash(); saveSession(); };
@@ -2323,6 +2326,7 @@ function renderWork() {
   document.querySelectorAll('input[name="dayfirst"]').forEach((c) => (c.onchange = () => { opts.dayFirst = c.value === "day"; keepScroll(run); }));
   document.querySelectorAll("select[data-col]").forEach((s) => (s.onchange = () => { opts.types[s.dataset.col] = s.value; keepScroll(run); toast(`“${s.dataset.col}” is now treated as ${TYPES.find((t) => t[0] === s.value)[1].toLowerCase()}`); }));
   document.querySelectorAll("select[data-file]").forEach((s) => (s.onchange = () => { files.find((f) => f.name === s.dataset.file).sheet = +s.value; opts = { off: {}, on: {}, types: {} }; run(); }));
+  $("#keep-file").onchange = (e) => { writeKeep(e.target.checked); if (e.target.checked) saveSession(); else clearSession(); };
   armScrollRegions();
 }
 // ---------- dashboard ----------
@@ -2687,10 +2691,18 @@ async function saveFile(blob, name) {
 }
 let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 3200); }
 
-$("#home").onclick = (e) => { if (result) { e.preventDefault(); files = []; result = null; clearSession(); renderStart(); window.scrollTo(0, 0); } };
+$("#home").onclick = async (e) => { if (result) { e.preventDefault(); files = []; result = null; await clearSession(); renderStart(); window.scrollTo(0, 0); } };
 
-// The loaded file stays on this device (IndexedDB). Nothing is uploaded.
+// The file is kept on this computer only if the person ticks the box. Default is off,
+// so a shared computer does not hand the next person the previous file.
+const KEEP_KEY = "truesheet:keep-file";
+let keepFile = false;
 let sessionOk = false;
+function readKeep() { try { return localStorage.getItem(KEEP_KEY) === "1"; } catch (e) { return false; } }
+function writeKeep(on) {
+  keepFile = !!on;
+  try { if (keepFile) localStorage.setItem(KEEP_KEY, "1"); else localStorage.removeItem(KEEP_KEY); } catch (e) {}
+}
 function idbOpen() {
   return new Promise((resolve, reject) => {
     if (!window.indexedDB) { reject(new Error("no idb")); return; }
@@ -2710,32 +2722,38 @@ async function sessionGet() {
     });
   } finally { db.close(); }
 }
+let sessionChain = Promise.resolve();
+function enqueueSession(fn) { sessionChain = sessionChain.then(fn, fn); return sessionChain; }
 async function saveSession() {
-  if (!files.length || !result) return;
-  try {
-    const db = await idbOpen();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction("session", "readwrite");
-      tx.objectStore("session").put({ files, opts, page, view, saved: Date.now() }, "current");
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-    sessionOk = true;
-  } catch (e) { sessionOk = false; }
+  return enqueueSession(async () => {
+    if (!keepFile || !files.length || !result) { if (!keepFile) sessionOk = true; return; }
+    try {
+      const db = await idbOpen();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("session", "readwrite");
+        tx.objectStore("session").put({ files, opts, page, view, saved: Date.now() }, "current");
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      sessionOk = true;
+    } catch (e) { sessionOk = false; }
+  });
 }
 async function clearSession() {
-  sessionOk = true;
-  try {
-    const db = await idbOpen();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction("session", "readwrite");
-      tx.objectStore("session").delete("current");
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  } catch (e) { sessionOk = false; }
+  return enqueueSession(async () => {
+    sessionOk = true;
+    try {
+      const db = await idbOpen();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("session", "readwrite");
+        tx.objectStore("session").delete("current");
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (e) { sessionOk = false; }
+  });
 }
 function armScrollRegions(root) {
   (root || document).querySelectorAll(".tablewrap").forEach((el) => {
@@ -2745,19 +2763,28 @@ function armScrollRegions(root) {
   });
 }
 window.addEventListener("beforeunload", (e) => {
-  if (result && !sessionOk) { e.preventDefault(); e.returnValue = ""; }
+  if (result && keepFile && !sessionOk) { e.preventDefault(); e.returnValue = ""; }
 });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 
 (async function boot() {
-  let saved = null;
-  try { saved = await sessionGet(); } catch (e) { saved = null; }
-  if (saved && saved.files && saved.files.length) {
-    files = saved.files; opts = saved.opts || { off: {}, on: {}, types: {} }; page = saved.page || 0; view = saved.view || "clean"; pendingRestore = true;
-    try { run({ reveal: true }); toast("This file was still on this device, so it's back."); return; }
-    catch (e) { files = []; result = null; }
+  keepFile = readKeep();
+  if (!keepFile) {
+    // Drop any file saved by the old always-on behaviour, or left behind after the box was unticked.
+    await clearSession();
   }
-  renderStart();
+  if (result) return;
+  if (keepFile) {
+    let saved = null;
+    try { saved = await sessionGet(); } catch (e) { saved = null; }
+    if (result) return;
+    if (saved && saved.files && saved.files.length) {
+      files = saved.files; opts = saved.opts || { off: {}, on: {}, types: {} }; page = saved.page || 0; view = saved.view || "clean"; pendingRestore = true;
+      try { run({ reveal: true }); toast("This file was still on this computer, so it's back."); return; }
+      catch (e) { files = []; result = null; }
+    }
+  }
+  if (!result) renderStart();
 })();
 </script>
 </body>
